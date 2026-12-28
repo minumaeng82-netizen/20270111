@@ -18,7 +18,7 @@
       --guestbook-bg: url('./bg_guestbook.png');
       --luckydraw-bg: url('./bg_luckydraw.png');
       --gold: #9a6b1f;
-      --ink: #241d15;
+      --ink: #000000;
     }
 
     * { box-sizing: border-box; }
@@ -27,7 +27,7 @@
       margin: 0;
       min-height: 100vh;
       font-family: 'Pretendard', system-ui, -apple-system, sans-serif;
-      color: var(--ink);
+      color: #000000;
       background: var(--newyear-bg);
       overflow-x: hidden;
       position: relative;
@@ -44,19 +44,9 @@
       background-color: #f7f1e3;
     }
 
-    body.mode-home .bg-layer {
-      background: var(--newyear-bg);
-    }
-
-    body.mode-guestbook .bg-layer {
-      background-image: var(--guestbook-bg);
-      background-color: #f7f1e3;
-    }
-
-    body.mode-luckydraw .bg-layer {
-      background-image: var(--luckydraw-bg);
-      background-color: #181622;
-    }
+    body.mode-home .bg-layer { background: var(--newyear-bg); }
+    body.mode-guestbook .bg-layer { background-image: var(--guestbook-bg); background-color: #f7f1e3; }
+    body.mode-luckydraw .bg-layer { background-image: var(--luckydraw-bg); background-color: #181622; }
 
     .hidden { display: none !important; }
 
@@ -85,7 +75,7 @@
       padding: 6px 16px;
       border-radius: 999px;
       background: var(--gold);
-      color: #fffaf0;
+      color: #ffffff;
       font-size: 14px;
       font-weight: 700;
       letter-spacing: 0.08em;
@@ -95,7 +85,7 @@
     .home-date {
       font-size: clamp(18px, 2.5vw, 24px);
       font-weight: 700;
-      color: #7c5416;
+      color: #000000;
       margin-bottom: 14px;
     }
 
@@ -104,7 +94,7 @@
       font-size: clamp(30px, 4.8vw, 48px);
       line-height: 1.25;
       font-weight: 800;
-      color: var(--ink);
+      color: #000000;
       word-break: keep-all;
     }
 
@@ -127,13 +117,14 @@
       font-weight: 700;
       cursor: pointer;
       background: #fffdf8;
-      color: var(--ink);
-      transition: transform 0.12s ease;
+      color: #000000;
+      transition: transform 0.15s ease;
     }
 
-    button:hover { transform: translateY(-1px); }
-    button.primary { background: var(--gold); color: #fffdf8; border-color: var(--gold); }
-    button.dark { background: var(--ink); color: #fffdf8; border-color: var(--ink); }
+    button:hover:not(:disabled) { transform: translateY(-1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary { background: var(--gold); color: #ffffff; border-color: var(--gold); }
+    button.dark { background: #241d15; color: #ffffff; border-color: #241d15; }
 
     .home-actions button {
       min-width: 210px;
@@ -169,8 +160,8 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 24px 20px;
+      justify-content: flex-start;
+      padding: 40px 20px 32px;
       overflow: hidden;
     }
 
@@ -182,9 +173,10 @@
       justify-content: center;
       padding: 12px 18px;
       border-radius: 16px;
-      background: rgba(255, 253, 248, 0.94);
-      border: 1px solid rgba(154, 107, 31, 0.3);
-      margin-bottom: 28px;
+      background: rgba(255, 253, 248, 0.95);
+      border: 1px solid rgba(154, 107, 31, 0.35);
+      margin-bottom: 24px;
+      color: #000000;
     }
 
     .guest-admin-bar input {
@@ -193,30 +185,32 @@
       text-align: center;
       font-weight: 700;
       background: #ffffff;
+      color: #000000;
     }
 
     .track {
       width: 100%;
-      max-width: 1040px;
-      min-height: 340px;
+      max-width: 1080px;
+      min-height: 360px;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
       overflow: hidden;
+      padding-top: 12px;
     }
 
     .guest-slide {
       width: 100%;
-      max-width: 900px;
-      padding: 44px 40px;
+      max-width: 960px;
+      padding: 36px 40px;
       border-radius: 26px;
-      background: rgba(255, 253, 248, 0.92);
+      background: rgba(255, 253, 248, 0.88);
       border: 2px solid rgba(154, 107, 31, 0.45);
-      box-shadow: 0 22px 50px rgba(36, 29, 21, 0.16);
+      box-shadow: 0 22px 50px rgba(36, 29, 21, 0.14);
       text-align: center;
       transform: translateX(120vw);
       opacity: 0;
-      transition: transform 0.25s ease-out, opacity 0.25s ease-out;
+      transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.1s ease;
     }
 
     .guest-slide.is-center {
@@ -229,43 +223,56 @@
       opacity: 0;
     }
 
-    .guest-school-meta {
-      font-size: 18px;
-      font-weight: 700;
-      color: #7c5416;
+    .guest-school-meta,
+    .guest-school-meta * {
+      font-size: 24px;
+      font-weight: 800;
+      color: #000000 !important;
+      -webkit-text-fill-color: #000000 !important;
       margin-bottom: 14px;
     }
 
-    .guest-message {
+    .guest-message,
+    .guest-message * {
       font-size: clamp(32px, 5vw, 56px);
       line-height: 1.4;
       word-break: keep-all;
       white-space: pre-wrap;
-      color: #1f1912 !important;
-      -webkit-text-fill-color: #1f1912 !important;
+      color: #000000 !important;
+      -webkit-text-fill-color: #000000 !important;
     }
 
     /* Lucky Draw 화면 */
     .draw-wrap {
-      max-width: 980px;
-      margin: 40px auto;
-      padding: 0 20px 56px;
+      max-width: 1020px;
+      margin: 36px auto;
+      padding: 0 20px 64px;
+      display: grid;
+      gap: 24px;
     }
 
     .draw-card {
       padding: 40px 28px;
       border-radius: 24px;
-      background: rgba(255, 253, 248, 0.95);
+      background: rgba(255, 253, 248, 0.96);
       border: 2px solid rgba(218, 178, 92, 0.65);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
       text-align: center;
+    }
+
+    .draw-heading {
+      margin: 0 0 24px;
+      font-size: clamp(34px, 5vw, 50px);
+      font-weight: 900;
+      color: #000000;
+      letter-spacing: -0.02em;
     }
 
     .char-slots {
       display: flex;
       justify-content: center;
       gap: 18px;
-      margin: 12px 0 30px;
+      margin: 12px 0 28px;
     }
 
     .char-slot {
@@ -278,15 +285,15 @@
       font-weight: 900;
       background: #fbf6ea;
       border: 3px solid var(--gold);
-      color: var(--ink);
-      transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
+      color: #000000;
+      transition: transform 0.28s ease, background 0.28s ease, color 0.28s ease;
     }
 
     .char-slot.locked {
       background: var(--gold);
-      color: #fffdf8;
+      color: #ffffff;
       border-color: #6b470e;
-      transform: scale(1.12);
+      transform: scale(1.14);
       box-shadow: 0 14px 30px rgba(154, 107, 31, 0.38);
     }
 
@@ -298,9 +305,17 @@
     }
 
     .draw-controls button {
-      min-width: 165px;
-      padding: 15px 24px;
+      min-width: 160px;
+      padding: 15px 22px;
       font-size: 18px;
+    }
+
+    .draw-sub-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 18px;
     }
 
     .school-selector {
@@ -326,15 +341,15 @@
       border: 2px solid #d4c5a5;
       font-size: 22px;
       font-weight: 800;
-      color: var(--ink);
-      transition: transform 0.12s ease, background 0.12s ease, color 0.12s ease;
+      color: #000000;
+      transition: transform 0.14s ease, background 0.14s ease, color 0.14s ease;
     }
 
     .school-block.active-cursor {
-      background: var(--ink);
+      background: #241d15;
       color: #ffdf8e;
-      border-color: var(--ink);
-      transform: scale(1.1);
+      border-color: #241d15;
+      transform: scale(1.12);
     }
 
     .school-block.winner {
@@ -349,13 +364,36 @@
       margin-top: 24px;
       font-size: clamp(28px, 4.5vw, 44px);
       font-weight: 900;
-      color: #6b470e;
+      color: #000000;
       min-height: 54px;
       transition: transform 0.25s ease;
     }
 
-    .winner-banner.pop {
-      transform: scale(1.08);
+    .winner-banner.pop { transform: scale(1.08); }
+
+    .history-card {
+      padding: 26px 28px;
+      border-radius: 22px;
+      background: rgba(255, 253, 248, 0.95);
+      border: 2px solid rgba(154, 107, 31, 0.45);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.22);
+    }
+
+    .history-title {
+      margin: 0 0 14px;
+      font-size: 20px;
+      font-weight: 800;
+      color: #000000;
+    }
+
+    .history-list {
+      margin: 0;
+      padding-left: 22px;
+      display: grid;
+      gap: 8px;
+      font-size: 19px;
+      font-weight: 700;
+      color: #000000;
     }
   </style>
 </head>
@@ -382,13 +420,14 @@
         <button class="btn-home" type="button">메인화면</button>
       </div>
       <div class="topbar-group">
+        <button id="btnAdminMode" type="button">관리자 모드</button>
         <button id="btnGuestBgm" class="primary" type="button">방명록 BGM 켜기</button>
         <button id="btnGoLuckydrawFromGuest" class="dark" type="button">Lucky Draw</button>
       </div>
     </header>
 
     <main class="guestbook-stage">
-      <div class="guest-admin-bar">
+      <div id="guestAdminBar" class="guest-admin-bar hidden">
         <label for="holdSecondsInput"><strong>가운데 머무름 시간(초):</strong></label>
         <input id="holdSecondsInput" type="number" min="1" max="60" step="0.5" value="3.5" />
         <button id="btnApplyHold" type="button">시간 적용</button>
@@ -419,6 +458,8 @@
 
     <main class="draw-wrap">
       <section class="draw-card">
+        <h1 class="draw-heading">Lucky Draw!</h1>
+
         <div id="charSlots" class="char-slots">
           <div class="char-slot"></div>
           <div class="char-slot"></div>
@@ -426,9 +467,14 @@
         </div>
 
         <div class="draw-controls">
-          <button id="btnDrawChar" class="dark" type="button">한 글자씩 뽑기</button>
-          <button id="btnDrawAll" class="primary" type="button">한꺼번에 뽑기</button>
+          <button id="btnStartDraw" class="primary" type="button">시작</button>
+          <button id="btnStopDraw" class="dark" type="button" disabled>멈춤</button>
           <button id="btnResetDraw" type="button">초기화</button>
+        </div>
+
+        <div class="draw-sub-controls">
+          <button id="btnModeChar" class="primary" type="button">한 글자씩 뽑기</button>
+          <button id="btnModeAll" type="button">한꺼번에 뽑기</button>
         </div>
 
         <div id="schoolSelector" class="school-selector hidden">
@@ -438,23 +484,29 @@
 
         <div id="winnerBanner" class="winner-banner"></div>
       </section>
+
+      <section class="history-card">
+        <h2 class="history-title">당첨자 명단</h2>
+        <ol id="winnerHistory" class="history-list"></ol>
+      </section>
     </main>
   </section>
 
   <audio id="guestBgmAudio" src="./guestbook_bgm.mp3" loop preload="auto"></audio>
 
   <script>
+    // 연습용 가짜 DB 10명 (김서연 3명은 동명이인으로 지역·소속기관명만 다르게 구성)
     const PARTICIPANTS = [
-      { id: 1, name: '김서연', school: '안동송현초', message: '새해 복 많이 받으시고 연수에서 귀한 통찰 나누길 바랍니다.' },
-      { id: 2, name: '김서연', school: '포항대흥초', message: '2027년에도 교장선생님들의 따뜻한 리더십을 응원합니다.' },
-      { id: 3, name: '김서연', school: '구미도량초', message: '경북초등여교장 협의회 연수 준비에 깊이 감사드립니다.' },
-      { id: 4, name: '박지은', school: '경주황성초', message: '함께 웃고 배우는 뜻깊은 신년 연수가 되길 소망합니다.' },
-      { id: 5, name: '이현주', school: '김천다수초', message: '새로운 출발선에서 우리 아이들의 미래를 함께 그립니다.' },
-      { id: 6, name: '최민정', school: '영주남산초', message: '소중한 인연과 지혜가 가득한 2027년이 되기를 기원합니다.' },
-      { id: 7, name: '정수진', school: '영천중앙초', message: '연수의 설렘이 학교 현장의 큰 힘으로 이어지길 바랍니다.' },
-      { id: 8, name: '한미영', school: '상주중앙초', message: '건강과 평안이 함께하는 복된 새해 맞이하시길 응원합니다.' },
-      { id: 9, name: '오은경', school: '문경모전초', message: '서로의 경험이 빛나는 협의회 자리에 함께해 행복합니다.' },
-      { id: 10, name: '윤선희', school: '칠곡왜관초', message: '2027년 첫 연수, 멋진 추억과 행운이 가득하길 바랍니다.' }
+      { id: 1, region: '김천', school: '김천다수초', name: '정미경', message: '새해 복 많이 받으시고 연수에서 귀한 통찰 나누길 바랍니다.' },
+      { id: 2, region: '안동', school: '안동송현초', name: '김서연', message: '2027년에도 교장선생님들의 따뜻한 리더십을 응원합니다.' },
+      { id: 3, region: '포항', school: '포항대흥초', name: '김서연', message: '경북초등여교장 협의회 연수 준비에 깊이 감사드립니다.' },
+      { id: 4, region: '구미', school: '구미도량초', name: '김서연', message: '함께 웃고 배우는 뜻깊은 신년 연수가 되길 소망합니다.' },
+      { id: 5, region: '경주', school: '경주황성초', name: '박지은', message: '새로운 출발선에서 우리 아이들의 미래를 함께 그립니다.' },
+      { id: 6, region: '영주', school: '영주남산초', name: '최민정', message: '소중한 인연과 지혜가 가득한 2027년이 되기를 기원합니다.' },
+      { id: 7, region: '영천', school: '영천중앙초', name: '정수진', message: '연수의 설렘이 학교 현장의 큰 힘으로 이어지길 바랍니다.' },
+      { id: 8, region: '상주', school: '상주중앙초', name: '한미영', message: '건강과 평안이 함께하는 복된 새해 맞이하시길 응원합니다.' },
+      { id: 9, region: '문경', school: '문경모전초', name: '오은경', message: '서로의 경험이 빛나는 협의회 자리에 함께해 행복합니다.' },
+      { id: 10, region: '칠곡', school: '칠곡왜관초', name: '윤선희', message: '2027년 첫 연수, 멋진 추억과 행운이 가득하길 바랍니다.' }
     ];
 
     const FONT_FAMILIES = [
@@ -539,6 +591,17 @@
     document.getElementById('btnGoGuestFromDraw').addEventListener('click', () => switchMode('guestbook'));
     document.querySelectorAll('.btn-home').forEach((btn) => btn.addEventListener('click', () => switchMode('home')));
 
+    // 관리자 모드 토글
+    const btnAdminMode = document.getElementById('btnAdminMode');
+    const guestAdminBar = document.getElementById('guestAdminBar');
+    let adminMode = false;
+
+    btnAdminMode.addEventListener('click', () => {
+      adminMode = !adminMode;
+      guestAdminBar.classList.toggle('hidden', !adminMode);
+      btnAdminMode.classList.toggle('primary', adminMode);
+    });
+
     btnGuestBgm.addEventListener('click', async () => {
       if (guestBgmAudio.paused) {
         try {
@@ -555,7 +618,7 @@
       btnSoundToggle.textContent = soundEnabled ? '효과음 켜짐' : '효과음 꺼짐';
     });
 
-    /* --- 방명록: 등장/퇴장은 고정 짧은 전환, 가운데 머무름은 정확히 지정 초 --- */
+    /* --- 방명록 --- */
     const guestSlide = document.getElementById('guestSlide');
     const guestSchoolMeta = document.getElementById('guestSchoolMeta');
     const guestMessage = document.getElementById('guestMessage');
@@ -566,6 +629,7 @@
     let holdTimer = null;
     let exitTimer = null;
     let guestPlaying = true;
+    const EXIT_TRANSITION_MS = 1100;
 
     function clearGuestTimers() {
       clearTimeout(holdTimer);
@@ -582,7 +646,7 @@
       const item = PARTICIPANTS[guestIndex % PARTICIPANTS.length];
       const randomFont = FONT_FAMILIES[Math.floor(Math.random() * FONT_FAMILIES.length)];
 
-      guestSchoolMeta.textContent = `${item.school} · ${item.name}`;
+      guestSchoolMeta.textContent = `${item.region}, ${item.school}, ${item.name}`;
       guestMessage.textContent = item.message;
       guestMessage.style.fontFamily = `'${randomFont}', sans-serif`;
 
@@ -599,7 +663,7 @@
           exitTimer = setTimeout(() => {
             guestIndex = (guestIndex + 1) % PARTICIPANTS.length;
             playCurrentGuest();
-          }, 260);
+          }, EXIT_TRANSITION_MS);
         }, getHoldMs());
       }
     }
@@ -634,44 +698,57 @@
       playCurrentGuest();
     });
 
-    /* --- Lucky Draw: 세 글자 슬롯 + 동명이인 학교 블럭 --- */
+    /* --- Lucky Draw! --- */
     const slotEls = [...document.querySelectorAll('#charSlots .char-slot')];
+    const btnStartDraw = document.getElementById('btnStartDraw');
+    const btnStopDraw = document.getElementById('btnStopDraw');
+    const btnModeChar = document.getElementById('btnModeChar');
+    const btnModeAll = document.getElementById('btnModeAll');
     const schoolSelector = document.getElementById('schoolSelector');
     const schoolBlocks = document.getElementById('schoolBlocks');
     const btnStopSchool = document.getElementById('btnStopSchool');
     const winnerBanner = document.getElementById('winnerBanner');
+    const winnerHistory = document.getElementById('winnerHistory');
+
+    let drawMode = 'char'; // 'char' | 'all'
+    let nameSpinTimer = null;
+    let lockedCharCount = 0;
+    let currentTargetName = '';
+    let isDrawingName = false;
 
     let schoolTimer = null;
     let schoolCursor = 0;
     let schoolCandidates = [];
     let schoolStopping = false;
 
-    function resetSlots() {
-      slotEls.forEach((el) => {
-        el.textContent = '';
-        el.classList.remove('locked');
-      });
-      winnerBanner.textContent = '';
-      winnerBanner.classList.remove('pop');
-      clearTimeout(schoolTimer);
-      schoolTimer = null;
-      schoolStopping = false;
-      schoolCandidates = [];
-      schoolBlocks.innerHTML = '';
-      schoolSelector.classList.add('hidden');
+    const pool = '김박이최정한오윤서현진민수미경희연주';
+
+    function setDrawMode(mode) {
+      drawMode = mode;
+      btnModeChar.classList.toggle('primary', mode === 'char');
+      btnModeAll.classList.toggle('primary', mode === 'all');
     }
 
-    function highlightWinner(text) {
-      winnerBanner.textContent = text;
+    btnModeChar.addEventListener('click', () => setDrawMode('char'));
+    btnModeAll.addEventListener('click', () => setDrawMode('all'));
+
+    function addHistory(person) {
+      const li = document.createElement('li');
+      li.textContent = `${person.region}, ${person.school}, ${person.name}`;
+      winnerHistory.appendChild(li);
+    }
+
+    function highlightWinner(person) {
+      winnerBanner.textContent = `${person.region}, ${person.school}, ${person.name}`;
       winnerBanner.classList.add('pop');
       playFanfare();
+      addHistory(person);
     }
 
     function openSchoolBlocks(name) {
       schoolCandidates = PARTICIPANTS.filter((p) => p.name === name);
       if (schoolCandidates.length <= 1) {
-        const only = schoolCandidates[0];
-        highlightWinner(`${only.school} · ${only.name}`);
+        highlightWinner(schoolCandidates[0]);
         return;
       }
 
@@ -684,7 +761,7 @@
       schoolCandidates.forEach((cand) => {
         const block = document.createElement('div');
         block.className = 'school-block';
-        block.textContent = cand.school;
+        block.textContent = `${cand.region} · ${cand.school}`;
         schoolBlocks.appendChild(block);
       });
 
@@ -702,7 +779,7 @@
               b.classList.remove('active-cursor');
               b.classList.toggle('winner', i === schoolCursor);
             });
-            highlightWinner(`${chosen.school} · ${chosen.name}`);
+            highlightWinner(chosen);
             return;
           }
         }
@@ -712,6 +789,77 @@
       tick();
     }
 
+    btnStartDraw.addEventListener('click', () => {
+      clearInterval(nameSpinTimer);
+      clearTimeout(schoolTimer);
+      schoolSelector.classList.add('hidden');
+      winnerBanner.textContent = '';
+      winnerBanner.classList.remove('pop');
+
+      const names = [...new Set(PARTICIPANTS.map((p) => p.name))];
+      currentTargetName = names[Math.floor(Math.random() * names.length)];
+      lockedCharCount = 0;
+      isDrawingName = true;
+
+      slotEls.forEach((el) => {
+        el.textContent = '';
+        el.classList.remove('locked');
+      });
+
+      btnStartDraw.disabled = true;
+      btnStopDraw.disabled = false;
+
+      nameSpinTimer = setInterval(() => {
+        if (drawMode === 'all') {
+          const temp = names[Math.floor(Math.random() * names.length)];
+          [...temp].forEach((ch, i) => { if (slotEls[i]) slotEls[i].textContent = ch; });
+        } else {
+          for (let i = lockedCharCount; i < slotEls.length; i += 1) {
+            slotEls[i].textContent = pool[Math.floor(Math.random() * pool.length)];
+          }
+        }
+        playTone(480 + Math.random() * 240, 0.04, 'square', 0.035);
+      }, 70);
+    });
+
+    btnStopDraw.addEventListener('click', () => {
+      if (!isDrawingName) return;
+      const chars = [...currentTargetName];
+
+      if (drawMode === 'all') {
+        clearInterval(nameSpinTimer);
+        isDrawingName = false;
+        btnStartDraw.disabled = false;
+        btnStopDraw.disabled = true;
+        chars.forEach((ch, i) => {
+          if (slotEls[i]) {
+            slotEls[i].textContent = ch;
+            slotEls[i].classList.add('locked');
+          }
+        });
+        playFanfare();
+        openSchoolBlocks(currentTargetName);
+        return;
+      }
+
+      // 한 글자씩 뽑기: 멈춤 버튼을 누를 때마다 한 글자씩 확정
+      const ch = chars[lockedCharCount] || '';
+      if (slotEls[lockedCharCount]) {
+        slotEls[lockedCharCount].textContent = ch;
+        slotEls[lockedCharCount].classList.add('locked');
+      }
+      playTone(940 + lockedCharCount * 170, 0.16, 'triangle', 0.08);
+      lockedCharCount += 1;
+
+      if (lockedCharCount >= chars.length) {
+        clearInterval(nameSpinTimer);
+        isDrawingName = false;
+        btnStartDraw.disabled = false;
+        btnStopDraw.disabled = true;
+        openSchoolBlocks(currentTargetName);
+      }
+    });
+
     btnStopSchool.addEventListener('click', () => {
       if (!schoolCandidates.length || schoolStopping) return;
       schoolStopping = true;
@@ -719,62 +867,23 @@
       playTone(980, 0.14, 'sawtooth', 0.06);
     });
 
-    document.getElementById('btnDrawAll').addEventListener('click', () => {
-      resetSlots();
-      const names = [...new Set(PARTICIPANTS.map((p) => p.name))];
-      let ticks = 0;
-      const spin = setInterval(() => {
-        const temp = names[Math.floor(Math.random() * names.length)];
-        [...temp].forEach((ch, idx) => {
-          if (slotEls[idx]) slotEls[idx].textContent = ch;
-        });
-        playTone(460 + ticks * 22, 0.04, 'square', 0.04);
-        ticks += 1;
-        if (ticks >= 18) {
-          clearInterval(spin);
-          const target = names[Math.floor(Math.random() * names.length)];
-          [...target].forEach((ch, idx) => {
-            if (slotEls[idx]) {
-              slotEls[idx].textContent = ch;
-              slotEls[idx].classList.add('locked');
-            }
-          });
-          playFanfare();
-          openSchoolBlocks(target);
-        }
-      }, 70);
-    });
-
-    document.getElementById('btnDrawChar').addEventListener('click', () => {
-      resetSlots();
-      const names = [...new Set(PARTICIPANTS.map((p) => p.name))];
-      const target = names[Math.floor(Math.random() * names.length)];
-      const chars = [...target];
-      const pool = '김박이최정한오윤서현진민수미경희연주';
-
-      chars.forEach((ch, idx) => {
-        setTimeout(() => {
-          let ticks = 0;
-          const timer = setInterval(() => {
-            slotEls[idx].textContent = pool[Math.floor(Math.random() * pool.length)];
-            playTone(500 + idx * 150 + ticks * 18, 0.04, 'square', 0.04);
-            ticks += 1;
-            if (ticks >= 10) {
-              clearInterval(timer);
-              slotEls[idx].textContent = ch;
-              slotEls[idx].classList.add('locked');
-              playTone(940 + idx * 170, 0.14, 'triangle', 0.075);
-
-              if (idx === chars.length - 1) {
-                openSchoolBlocks(target);
-              }
-            }
-          }, 70);
-        }, idx * 550);
+    document.getElementById('btnResetDraw').addEventListener('click', () => {
+      clearInterval(nameSpinTimer);
+      clearTimeout(schoolTimer);
+      isDrawingName = false;
+      lockedCharCount = 0;
+      schoolCandidates = [];
+      schoolBlocks.innerHTML = '';
+      schoolSelector.classList.add('hidden');
+      winnerBanner.textContent = '';
+      winnerBanner.classList.remove('pop');
+      btnStartDraw.disabled = false;
+      btnStopDraw.disabled = true;
+      slotEls.forEach((el) => {
+        el.textContent = '';
+        el.classList.remove('locked');
       });
     });
-
-    document.getElementById('btnResetDraw').addEventListener('click', resetSlots);
   </script>
 </body>
 </html>
