@@ -2,223 +2,432 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>참가자 방명록 등록</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2026 하반기 경북초등여교장협의회 연수 등록부</title>
   <style>
-    @font-face { font-family: 'DasuFont01'; src: url('./fonts/dasu-font-01.ttf') format('truetype'); font-display: swap; }
-    @font-face { font-family: 'DasuFont02'; src: url('./fonts/dasu-font-02.ttf') format('truetype'); font-display: swap; }
-    @font-face { font-family: 'DasuFont03'; src: url('./fonts/dasu-font-03.ttf') format('truetype'); font-display: swap; }
-    @font-face { font-family: 'DasuFont04'; src: url('./fonts/dasu-font-04.ttf') format('truetype'); font-display: swap; }
-    @font-face { font-family: 'DasuFont05'; src: url('./fonts/dasu-font-05.ttf') format('truetype'); font-display: swap; }
-    @font-face { font-family: 'DasuFont06'; src: url('./fonts/dasu-font-06.ttf') format('truetype'); font-display: swap; }
-    @font-face { font-family: 'DasuFont07'; src: url('./fonts/dasu-font-07.ttf') format('truetype'); font-display: swap; }
-
     :root {
-      --bg-guestbook: url('./bg_guestbook.png');
-      --participant-font: 'DasuFont01';
+      --bg-page: linear-gradient(160deg, #fbf7ee 0%, #f3ead6 55%, #e8dcc0 100%);
+      --gold: #9a6b1f;
+      --gold-dark: #7a5315;
+      --ink: #1f1a14;
+      --muted: #6b5e4c;
+      --card-bg: rgba(255, 253, 248, 0.96);
+      --border: #d9c9a8;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-    body {
+    html, body {
       margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg-guestbook) center / cover no-repeat fixed;
-    }
-
-    .panel {
       width: 100%;
-      max-width: 560px;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
-      border-radius: 18px;
-      padding: 28px;
-      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.18);
+      height: 100%;
+      background: #1a1612;
+      font-family: 'Pretendard', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
     }
 
-    label { display: block; font-weight: 600; margin: 14px 0 6px; }
-    input, select, textarea {
+    /* 9:16 세로형 스마트폰 프레임 */
+    .phone-frame {
+      width: min(100vw, calc(100vh * 9 / 16));
+      height: min(100vh, calc(100vw * 16 / 9));
+      aspect-ratio: 9 / 16;
+      background: var(--bg-page);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-y: auto;
+      overflow-x: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      padding: 28px 20px 28px;
+    }
+
+    /* 모바일 실제 접속 시 전체 화면 꽉 차게 */
+    @media (max-width: 520px) {
+      .phone-frame {
+        width: 100vw;
+        height: 100dvh;
+        aspect-ratio: auto;
+        box-shadow: none;
+      }
+    }
+
+    .hidden { display: none !important; }
+
+    /* 상단 헤더 */
+    .header {
+      text-align: center;
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid rgba(154, 107, 31, 0.35);
+      flex-shrink: 0;
+    }
+
+    .event-title {
+      margin: 0 0 8px;
+      font-size: clamp(13px, 3.8vw, 17px);
+      font-weight: 700;
+      color: var(--gold-dark);
+      white-space: nowrap;
+      letter-spacing: -0.03em;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: clamp(32px, 9.5vw, 44px);
+      font-weight: 900;
+      color: var(--ink);
+      letter-spacing: 0.08em;
+      line-height: 1.15;
+    }
+
+    /* 카드 컨테이너 */
+    .card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 22px 18px;
+      box-shadow: 0 12px 30px rgba(84, 58, 16, 0.08);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .req {
+      color: #c2410c;
+      margin-left: 2px;
+    }
+
+    select, input[type="text"], textarea {
       width: 100%;
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      font-size: 16px;
-      background: #ffffff;
-    }
-
-    .preview {
-      margin-top: 16px;
-      padding: 18px;
+      border: 1.5px solid var(--border);
       border-radius: 12px;
-      background: #f8fafc;
-      border: 1px dashed #94a3b8;
-      font-size: 30px;
-      min-height: 84px;
-      font-family: var(--participant-font), sans-serif;
-      word-break: keep-all;
-      white-space: pre-wrap;
+      padding: 12px 14px;
+      font-size: 16px;
+      font-family: inherit;
+      color: var(--ink);
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .actions {
+    select:focus, input[type="text"]:focus, textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(154, 107, 31, 0.16);
+    }
+
+    textarea {
+      min-height: 112px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .char-count {
+      text-align: right;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .error-msg {
+      color: #b91c1c;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 4px 0 10px;
+      min-height: 18px;
+      text-align: center;
+    }
+
+    /* 버튼 */
+    .btn-row {
       display: flex;
       gap: 10px;
-      margin-top: 20px;
+      margin-top: auto;
+      padding-top: 12px;
     }
 
-    button[type="submit"] {
-      width: 100%;
-      padding: 13px;
-      border-radius: 10px;
-      border: 0;
-      font-size: 16px;
-      font-weight: 600;
-      background: #0f172a;
-      color: #ffffff;
+    button {
+      flex: 1;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 16px;
+      font-size: 17px;
+      font-weight: 800;
+      font-family: inherit;
       cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
     }
 
-    .status-msg {
-      margin-top: 12px;
-      font-size: 14px;
-      color: #0f766e;
-      min-height: 20px;
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(154, 107, 31, 0.28);
+    }
+
+    .btn-secondary {
+      background: #efe7d5;
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+    }
+
+    /* 확인 화면 리스트 */
+    .confirm-guide {
+      margin: 0 0 16px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gold-dark);
+      text-align: center;
+    }
+
+    .info-list {
+      margin: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .info-item {
+      background: #ffffff;
+      border: 1px solid #e5d8bc;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .info-item dt {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .info-item dd {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: keep-all;
+      line-height: 1.4;
+    }
+
+    /* 완료 화면 */
+    .complete-card {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+    }
+
+    .check-badge {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 36px;
+      font-weight: 900;
+      box-shadow: 0 10px 24px rgba(154, 107, 31, 0.3);
+    }
+
+    .complete-title {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .complete-sub {
+      margin: 0;
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.5;
     }
   </style>
 </head>
 <body>
-  <form id="registerForm" class="panel">
-    <h1 style="margin:0 0 8px;">방명록 남기기</h1>
-    <p style="margin:0; color:#475569;">원하는 폰트를 골라 메시지를 남겨주세요.</p>
+  <main class="phone-frame">
+    <header class="header">
+      <p class="event-title">2026 하반기 경북초등여교장협의회 연수</p>
+      <h1 class="page-title">등록부</h1>
+    </header>
 
-    <label for="nameInput">이름</label>
-    <input id="nameInput" type="text" required placeholder="예: 김다수" />
+    <!-- 1. 입력 화면 -->
+    <section id="formScreen" class="card">
+      <div class="form-group">
+        <label for="regionInput">지역<span class="req">*</span></label>
+        <select id="regionInput" required>
+          <option value="">지역을 선택하세요</option>
+          <option value="포항">포항</option>
+          <option value="경주">경주</option>
+          <option value="김천">김천</option>
+          <option value="안동">안동</option>
+          <option value="구미">구미</option>
+          <option value="영주">영주</option>
+          <option value="영천">영천</option>
+          <option value="상주">상주</option>
+          <option value="문경">문경</option>
+          <option value="경산">경산</option>
+          <option value="의성">의성</option>
+          <option value="청송">청송</option>
+          <option value="영양">영양</option>
+          <option value="영덕">영덕</option>
+          <option value="청도">청도</option>
+          <option value="고령">고령</option>
+          <option value="성주">성주</option>
+          <option value="칠곡">칠곡</option>
+          <option value="예천">예천</option>
+          <option value="봉화">봉화</option>
+          <option value="울진">울진</option>
+          <option value="울릉">울릉</option>
+        </select>
+      </div>
 
-    <label for="fontSelect">폰트 선택</label>
-    <select id="fontSelect">
-      <option value="font1">다수 폰트 01</option>
-      <option value="font2">다수 폰트 02</option>
-      <option value="font3">다수 폰트 03</option>
-      <option value="font4">다수 폰트 04</option>
-      <option value="font5">다수 폰트 05</option>
-      <option value="font6">다수 폰트 06</option>
-      <option value="font7">다수 폰트 07</option>
-    </select>
+      <div class="form-group">
+        <label for="schoolInput">소속 기관<span class="req">*</span></label>
+        <input id="schoolInput" type="text" placeholder="예: 김천다수초등학교" autocomplete="organization" />
+      </div>
 
-    <label for="messageInput">남길 글</label>
-    <textarea id="messageInput" rows="3" required placeholder="응원 메시지나 소감을 적어주세요."></textarea>
+      <div class="form-group">
+        <label for="roleInput">직<span class="req">*</span></label>
+        <input id="roleInput" type="text" placeholder="예: 교장" />
+      </div>
 
-    <div id="previewBox" class="preview">미리보기 텍스트</div>
+      <div class="form-group">
+        <label for="nameInput">성명<span class="req">*</span></label>
+        <input id="nameInput" type="text" placeholder="예: 홍길동" autocomplete="name" />
+      </div>
 
-    <div class="actions">
-      <button type="submit">등록하기</button>
-    </div>
-    <div id="statusMsg" class="status-msg" aria-live="polite"></div>
-  </form>
+      <div class="form-group">
+        <label for="messageInput">남길 글<span class="req">*</span></label>
+        <textarea id="messageInput" maxlength="200" placeholder="방명록에 남길 따뜻한 한마디를 작성해 주세요."></textarea>
+        <div id="charCount" class="char-count">0 / 200자</div>
+      </div>
 
-  <audio id="bgmAudio" src="./guestbook_bgm.mp3" loop preload="auto"></audio>
+      <div id="errorMsg" class="error-msg"></div>
+
+      <div class="btn-row">
+        <button id="btnRegister" type="button" class="btn-primary">등록하기</button>
+      </div>
+    </section>
+
+    <!-- 2. 입력 정보 확인 화면 -->
+    <section id="confirmScreen" class="card hidden">
+      <p class="confirm-guide">입력하신 정보를 확인해 주세요.</p>
+      <dl class="info-list">
+        <div class="info-item">
+          <dt>지역</dt>
+          <dd id="confirmRegion"></dd>
+        </div>
+        <div class="info-item">
+          <dt>소속 기관</dt>
+          <dd id="confirmSchool"></dd>
+        </div>
+        <div class="info-item">
+          <dt>직</dt>
+          <dd id="confirmRole"></dd>
+        </div>
+        <div class="info-item">
+          <dt>성명</dt>
+          <dd id="confirmName"></dd>
+        </div>
+        <div class="info-item">
+          <dt>남길 글</dt>
+          <dd id="confirmMessage"></dd>
+        </div>
+      </dl>
+
+      <div class="btn-row">
+        <button id="btnEdit" type="button" class="btn-secondary">수정</button>
+        <button id="btnSubmit" type="button" class="btn-primary">제출</button>
+      </div>
+    </section>
+
+    <!-- 3. 제출 완료 화면 -->
+    <section id="completeScreen" class="card complete-card hidden">
+      <div class="check-badge" aria-hidden="true">✓</div>
+      <h2 class="complete-title">등록완료되었습니다.</h2>
+      <p class="complete-sub">소중한 참석 등록과 방명록 작성에<br />진심으로 감사드립니다.</p>
+    </section>
+  </main>
 
   <script>
-    const ENTRIES_STORAGE_KEY = 'dasu_guestbook_entries_v1';
-    const SETTINGS_STORAGE_KEY = 'dasu_app_settings_v1';
+    const formScreen = document.getElementById('formScreen');
+    const confirmScreen = document.getElementById('confirmScreen');
+    const completeScreen = document.getElementById('completeScreen');
 
-    const DEFAULT_SETTINGS = {
-      guestbookBg: './bg_guestbook.png',
-      luckydrawBg: './bg_luckydraw.png',
-      bgmSrc: './guestbook_bgm.mp3',
-      defaultFontKey: 'font1',
-    };
-
-    const FONT_FAMILIES = {
-      font1: 'DasuFont01',
-      font2: 'DasuFont02',
-      font3: 'DasuFont03',
-      font4: 'DasuFont04',
-      font5: 'DasuFont05',
-      font6: 'DasuFont06',
-      font7: 'DasuFont07',
-    };
-
-    function normalizeAssetPath(value, fallback) {
-      const trimmed = String(value || '').trim();
-      if (!trimmed || trimmed === './bg_' || trimmed.includes('bg_2027.png')) {
-        return fallback;
-      }
-      return trimmed;
-    }
-
-    function loadSettings() {
-      let saved = {};
-      try {
-        saved = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || '{}') || {};
-      } catch (_) {
-        saved = {};
-      }
-
-      const normalized = {
-        guestbookBg: normalizeAssetPath(saved.guestbookBg, DEFAULT_SETTINGS.guestbookBg),
-        luckydrawBg: normalizeAssetPath(saved.luckydrawBg, DEFAULT_SETTINGS.luckydrawBg),
-        bgmSrc: normalizeAssetPath(saved.bgmSrc, DEFAULT_SETTINGS.bgmSrc),
-        defaultFontKey: FONT_FAMILIES[saved.defaultFontKey]
-          ? saved.defaultFontKey
-          : DEFAULT_SETTINGS.defaultFontKey,
-      };
-      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(normalized));
-      return normalized;
-    }
-
-    const settings = loadSettings();
-    document.documentElement.style.setProperty('--bg-guestbook', `url("${settings.guestbookBg}")`);
-
-    const form = document.getElementById('registerForm');
+    const regionInput = document.getElementById('regionInput');
+    const schoolInput = document.getElementById('schoolInput');
+    const roleInput = document.getElementById('roleInput');
     const nameInput = document.getElementById('nameInput');
-    const fontSelect = document.getElementById('fontSelect');
     const messageInput = document.getElementById('messageInput');
-    const previewBox = document.getElementById('previewBox');
-    const statusMsg = document.getElementById('statusMsg');
-    const bgmAudio = document.getElementById('bgmAudio');
+    const charCount = document.getElementById('charCount');
+    const errorMsg = document.getElementById('errorMsg');
 
-    fontSelect.value = settings.defaultFontKey;
-    bgmAudio.src = settings.bgmSrc;
-    bgmAudio.load();
+    const confirmRegion = document.getElementById('confirmRegion');
+    const confirmSchool = document.getElementById('confirmSchool');
+    const confirmRole = document.getElementById('confirmRole');
+    const confirmName = document.getElementById('confirmName');
+    const confirmMessage = document.getElementById('confirmMessage');
 
-    async function updatePreview() {
-      const fam = FONT_FAMILIES[fontSelect.value] || 'DasuFont01';
-      document.documentElement.style.setProperty('--participant-font', `'${fam}'`);
-      previewBox.textContent = messageInput.value.trim() || '미리보기 텍스트';
-      try {
-        await document.fonts.load(`30px "${fam}"`);
-      } catch (_) {}
-    }
-
-    fontSelect.addEventListener('change', updatePreview);
-    messageInput.addEventListener('input', updatePreview);
-
-    window.addEventListener('pointerdown', () => {
-      if (bgmAudio && bgmAudio.paused) bgmAudio.play().catch(() => {});
-    }, { once: true });
-
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const entries = JSON.parse(localStorage.getItem(ENTRIES_STORAGE_KEY) || '[]');
-      entries.unshift({
-        name: nameInput.value.trim(),
-        fontKey: fontSelect.value,
-        message: messageInput.value.trim(),
-        createdAt: new Date().toISOString(),
-      });
-      localStorage.setItem(ENTRIES_STORAGE_KEY, JSON.stringify(entries));
-
-      form.reset();
-      fontSelect.value = settings.defaultFontKey;
-      updatePreview();
-      statusMsg.textContent = '등록이 완료되었습니다. 감사합니다!';
+    messageInput.addEventListener('input', () => {
+      charCount.textContent = `${messageInput.value.length} / 200자`;
     });
 
-    updatePreview();
+    document.getElementById('btnRegister').addEventListener('click', () => {
+      const region = regionInput.value.trim();
+      const school = schoolInput.value.trim();
+      const role = roleInput.value.trim();
+      const name = nameInput.value.trim();
+      const message = messageInput.value.trim();
+
+      if (!region || !school || !role || !name || !message) {
+        errorMsg.textContent = '모든 항목을 입력해 주세요.';
+        return;
+      }
+
+      errorMsg.textContent = '';
+      confirmRegion.textContent = region;
+      confirmSchool.textContent = school;
+      confirmRole.textContent = role;
+      confirmName.textContent = name;
+      confirmMessage.textContent = message;
+
+      formScreen.classList.add('hidden');
+      confirmScreen.classList.remove('hidden');
+    });
+
+    document.getElementById('btnEdit').addEventListener('click', () => {
+      confirmScreen.classList.add('hidden');
+      formScreen.classList.remove('hidden');
+    });
+
+    document.getElementById('btnSubmit').addEventListener('click', () => {
+      confirmScreen.classList.add('hidden');
+      completeScreen.classList.remove('hidden');
+    });
   </script>
 </body>
 </html>
