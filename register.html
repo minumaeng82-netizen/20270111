@@ -13,6 +13,13 @@
     @font-face { font-family: 'DasuFont06'; src: url('./fonts/dasu-font-06.ttf') format('truetype'); font-display: swap; }
     @font-face { font-family: 'DasuFont07'; src: url('./fonts/dasu-font-07.ttf') format('truetype'); font-display: swap; }
 
+    :root {
+      --bg-guestbook: url('./bg_guestbook.png');
+      --participant-font: 'DasuFont01';
+    }
+
+    * { box-sizing: border-box; }
+
     body {
       margin: 0;
       min-height: 100vh;
@@ -20,7 +27,7 @@
       place-items: center;
       padding: 20px;
       font-family: system-ui, -apple-system, sans-serif;
-      background: url('./bg_guestbook.png') center / cover no-repeat fixed;
+      background: var(--bg-guestbook) center / cover no-repeat fixed;
     }
 
     .panel {
@@ -40,6 +47,7 @@
       border-radius: 10px;
       border: 1px solid #cbd5e1;
       font-size: 16px;
+      background: #ffffff;
     }
 
     .preview {
@@ -50,7 +58,9 @@
       border: 1px dashed #94a3b8;
       font-size: 30px;
       min-height: 84px;
-      font-family: 'DasuFont01', sans-serif;
+      font-family: var(--participant-font), sans-serif;
+      word-break: keep-all;
+      white-space: pre-wrap;
     }
 
     .actions {
@@ -59,25 +69,30 @@
       margin-top: 20px;
     }
 
-    button, a.btn {
-      flex: 1;
-      text-align: center;
-      padding: 12px;
+    button[type="submit"] {
+      width: 100%;
+      padding: 13px;
       border-radius: 10px;
       border: 0;
       font-size: 16px;
-      text-decoration: none;
+      font-weight: 600;
+      background: #0f172a;
+      color: #ffffff;
       cursor: pointer;
     }
 
-    button[type="submit"] { background: #0f172a; color: #ffffff; }
-    a.btn { background: #e2e8f0; color: #0f172a; }
+    .status-msg {
+      margin-top: 12px;
+      font-size: 14px;
+      color: #0f766e;
+      min-height: 20px;
+    }
   </style>
 </head>
 <body>
   <form id="registerForm" class="panel">
     <h1 style="margin:0 0 8px;">방명록 남기기</h1>
-    <p style="margin:0; color:#475569;">저장소 폰트 7종 중 하나를 골라 바로 등록할 수 있습니다.</p>
+    <p style="margin:0; color:#475569;">원하는 폰트를 골라 메시지를 남겨주세요.</p>
 
     <label for="nameInput">이름</label>
     <input id="nameInput" type="text" required placeholder="예: 김다수" />
@@ -100,14 +115,23 @@
 
     <div class="actions">
       <button type="submit">등록하기</button>
-      <a class="btn" href="./index.html">화면으로 이동</a>
     </div>
+    <div id="statusMsg" class="status-msg" aria-live="polite"></div>
   </form>
 
   <audio id="bgmAudio" src="./guestbook_bgm.mp3" loop preload="auto"></audio>
 
   <script>
-    const STORAGE_KEY = 'dasu_guestbook_entries_v1';
+    const ENTRIES_STORAGE_KEY = 'dasu_guestbook_entries_v1';
+    const SETTINGS_STORAGE_KEY = 'dasu_app_settings_v1';
+
+    const DEFAULT_SETTINGS = {
+      guestbookBg: './bg_guestbook.png',
+      luckydrawBg: './bg_luckydraw.png',
+      bgmSrc: './guestbook_bgm.mp3',
+      defaultFontKey: 'font1',
+    };
+
     const FONT_FAMILIES = {
       font1: 'DasuFont01',
       font2: 'DasuFont02',
@@ -118,17 +142,56 @@
       font7: 'DasuFont07',
     };
 
+    function normalizeAssetPath(value, fallback) {
+      const trimmed = String(value || '').trim();
+      if (!trimmed || trimmed === './bg_' || trimmed.includes('bg_2027.png')) {
+        return fallback;
+      }
+      return trimmed;
+    }
+
+    function loadSettings() {
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || '{}') || {};
+      } catch (_) {
+        saved = {};
+      }
+
+      const normalized = {
+        guestbookBg: normalizeAssetPath(saved.guestbookBg, DEFAULT_SETTINGS.guestbookBg),
+        luckydrawBg: normalizeAssetPath(saved.luckydrawBg, DEFAULT_SETTINGS.luckydrawBg),
+        bgmSrc: normalizeAssetPath(saved.bgmSrc, DEFAULT_SETTINGS.bgmSrc),
+        defaultFontKey: FONT_FAMILIES[saved.defaultFontKey]
+          ? saved.defaultFontKey
+          : DEFAULT_SETTINGS.defaultFontKey,
+      };
+      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(normalized));
+      return normalized;
+    }
+
+    const settings = loadSettings();
+    document.documentElement.style.setProperty('--bg-guestbook', `url("${settings.guestbookBg}")`);
+
     const form = document.getElementById('registerForm');
     const nameInput = document.getElementById('nameInput');
     const fontSelect = document.getElementById('fontSelect');
     const messageInput = document.getElementById('messageInput');
     const previewBox = document.getElementById('previewBox');
+    const statusMsg = document.getElementById('statusMsg');
     const bgmAudio = document.getElementById('bgmAudio');
 
-    function updatePreview() {
+    fontSelect.value = settings.defaultFontKey;
+    bgmAudio.src = settings.bgmSrc;
+    bgmAudio.load();
+
+    async function updatePreview() {
       const fam = FONT_FAMILIES[fontSelect.value] || 'DasuFont01';
-      previewBox.style.fontFamily = `'${fam}', sans-serif`;
+      document.documentElement.style.setProperty('--participant-font', `'${fam}'`);
       previewBox.textContent = messageInput.value.trim() || '미리보기 텍스트';
+      try {
+        await document.fonts.load(`30px "${fam}"`);
+      } catch (_) {}
     }
 
     fontSelect.addEventListener('change', updatePreview);
@@ -140,16 +203,22 @@
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      const entries = JSON.parse(localStorage.getItem(ENTRIES_STORAGE_KEY) || '[]');
       entries.unshift({
         name: nameInput.value.trim(),
         fontKey: fontSelect.value,
         message: messageInput.value.trim(),
         createdAt: new Date().toISOString(),
       });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-      location.href = './index.html';
+      localStorage.setItem(ENTRIES_STORAGE_KEY, JSON.stringify(entries));
+
+      form.reset();
+      fontSelect.value = settings.defaultFontKey;
+      updatePreview();
+      statusMsg.textContent = '등록이 완료되었습니다. 감사합니다!';
     });
+
+    updatePreview();
   </script>
 </body>
 </html>
