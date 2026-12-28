@@ -128,7 +128,7 @@
       border-color: #241d15;
     }
 
-    /* 메인 화면: 빨간색 사각형 위치(기와 위쪽, 두 양 사이)에 4개 단추 배치 */
+    /* 메인 화면: 담장(기와) 이미지에 닿지 않도록 단추 4개를 조금 더 위로 올림 */
     .home-screen {
       position: relative;
       z-index: 10;
@@ -137,90 +137,64 @@
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      padding: 0 clamp(170px, 21vw, 310px) clamp(115px, 19vh, 215px);
+      padding: 0 clamp(170px, 21vw, 310px) clamp(150px, 24.5vh, 265px);
     }
 
     #newyearCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 
-    /* 양쪽 양 인사 모션 오버레이 */
-    .sheep-bow-layer {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      pointer-events: none;
-    }
-
-    .sheep-bow {
-      position: absolute;
-      bottom: clamp(8px, 1.5vh, 22px);
-      width: clamp(92px, 10vw, 150px);
-      height: clamp(92px, 10vw, 150px);
-      transform-origin: 50% 88%;
-      opacity: 0;
-    }
-
-    .sheep-bow.left { left: clamp(14px, 2vw, 38px); }
-    .sheep-bow.right { right: clamp(14px, 2vw, 38px); transform: scaleX(-1); }
-
-    .sheep-bow.is-bowing.left { animation: sheepBowLeft 1.4s ease-in-out; }
-    .sheep-bow.is-bowing.right { animation: sheepBowRight 1.4s ease-in-out; }
-
-    @keyframes sheepBowLeft {
-      0% { opacity: 0; transform: translateY(10px) rotate(0deg); }
-      20% { opacity: 1; transform: translateY(0) rotate(-6deg); }
-      50% { opacity: 1; transform: translateY(6px) rotate(14deg); }
-      80% { opacity: 1; transform: translateY(0) rotate(-4deg); }
-      100% { opacity: 0; transform: translateY(10px) rotate(0deg); }
-    }
-
-    @keyframes sheepBowRight {
-      0% { opacity: 0; transform: scaleX(-1) translateY(10px) rotate(0deg); }
-      20% { opacity: 1; transform: scaleX(-1) translateY(0) rotate(-6deg); }
-      50% { opacity: 1; transform: scaleX(-1) translateY(6px) rotate(14deg); }
-      80% { opacity: 1; transform: scaleX(-1) translateY(0) rotate(-4deg); }
-      100% { opacity: 0; transform: scaleX(-1) translateY(10px) rotate(0deg); }
-    }
-
-    /* 15초마다 우→좌로 달려가는 양 GIF + 뒤따르는 "환영합니다." (타이틀과 기능단추 사이) */
+    /* 15초마다 우→좌로 달려가는 양(6배) + 살아있는 글자 "환영합니다."(3배, 테두리 없음) */
     .welcome-runner {
       position: absolute;
-      bottom: clamp(195px, 31vh, 330px);
-      left: 105%;
+      bottom: clamp(235px, 34vh, 360px);
+      left: 110%;
       z-index: 12;
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 24px;
       pointer-events: none;
       opacity: 0;
     }
 
     .welcome-runner.is-running {
-      animation: welcomeRunRightToLeft 7.2s linear forwards;
+      animation: welcomeRunRightToLeft 8.5s linear forwards;
     }
 
     @keyframes welcomeRunRightToLeft {
-      0% { left: 105%; opacity: 1; }
-      5% { opacity: 1; }
-      95% { opacity: 1; }
-      100% { left: -460px; opacity: 0; }
+      0% { left: 110%; opacity: 1; }
+      4% { opacity: 1; }
+      96% { opacity: 1; }
+      100% { left: -1650px; opacity: 0; }
     }
 
+    /* 가로·세로 각각 기존 대비 6배 확대 */
     .runner-sheep-gif {
-      width: clamp(78px, 8.2vw, 124px);
+      width: clamp(468px, 49vw, 744px);
       height: auto;
       object-fit: contain;
       display: block;
+      flex-shrink: 0;
     }
 
+    /* 타원형 글상자 제거, 기존 대비 가로·세로 3배 확대 */
     .runner-text {
-      padding: 10px 26px;
-      border-radius: 999px;
-      background: rgba(255, 253, 248, 0.96);
-      border: 3px solid var(--gold);
-      font-size: clamp(24px, 2.8vw, 38px);
+      display: flex;
+      align-items: center;
+      gap: 0.08em;
+      font-size: clamp(72px, 8.4vw, 114px);
       font-weight: 900;
       white-space: nowrap;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+      text-shadow: 0 4px 12px rgba(255, 255, 255, 0.9), 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    /* 글자 하나하나가 살아있는 듯 통통 튀며 기울어지는 효과 */
+    .runner-char {
+      display: inline-block;
+      animation: liveCharDance 0.85s ease-in-out infinite;
+    }
+
+    @keyframes liveCharDance {
+      0%, 100% { transform: translateY(0) rotate(-6deg) scale(1); }
+      50% { transform: translateY(-22px) rotate(6deg) scale(1.08); }
     }
 
     .home-actions {
@@ -424,35 +398,13 @@
       <section id="homeScreen" class="home-screen">
         <canvas id="newyearCanvas"></canvas>
 
-        <!-- 양쪽 양 인사 모션 SVG -->
-        <div class="sheep-bow-layer" aria-hidden="true">
-          <svg id="sheepBowLeft" class="sheep-bow left" viewBox="0 0 140 140">
-            <circle cx="70" cy="76" r="44" fill="#f29999" stroke="#241d15" stroke-width="3" />
-            <ellipse cx="28" cy="78" rx="14" ry="8" fill="#f7e3b5" stroke="#241d15" stroke-width="2.5" />
-            <ellipse cx="112" cy="78" rx="14" ry="8" fill="#f7e3b5" stroke="#241d15" stroke-width="2.5" />
-            <circle cx="70" cy="84" r="28" fill="#fff8ee" />
-            <circle cx="58" cy="80" r="4.5" fill="#241d15" />
-            <path d="M78 80 Q84 74 90 80" fill="none" stroke="#241d15" stroke-width="3.5" stroke-linecap="round" />
-            <ellipse cx="70" cy="91" rx="6" ry="4.5" fill="#e88a96" />
-          </svg>
-          <svg id="sheepBowRight" class="sheep-bow right" viewBox="0 0 140 140">
-            <circle cx="70" cy="76" r="44" fill="#f29999" stroke="#241d15" stroke-width="3" />
-            <ellipse cx="28" cy="78" rx="14" ry="8" fill="#f7e3b5" stroke="#241d15" stroke-width="2.5" />
-            <ellipse cx="112" cy="78" rx="14" ry="8" fill="#f7e3b5" stroke="#241d15" stroke-width="2.5" />
-            <circle cx="70" cy="84" r="28" fill="#fff8ee" />
-            <circle cx="58" cy="80" r="4.5" fill="#241d15" />
-            <path d="M78 80 Q84 74 90 80" fill="none" stroke="#241d15" stroke-width="3.5" stroke-linecap="round" />
-            <ellipse cx="70" cy="91" rx="6" ry="4.5" fill="#e88a96" />
-          </svg>
-        </div>
-
-        <!-- 15초마다 우→좌로 뛰어가며 "환영합니다."가 뒤따르는 GIF 이벤트 -->
+        <!-- 15초마다 우→좌로 달려가는 양(6배) + 살아있는 개별 글자 "환영합니다."(3배) -->
         <div id="welcomeRunner" class="welcome-runner" aria-hidden="true">
           <img id="runnerSheepGif" class="runner-sheep-gif" src="./running_sheep.gif" alt="달려가는 양" />
-          <div id="runnerText" class="runner-text">환영합니다.</div>
+          <div id="runnerText" class="runner-text"></div>
         </div>
 
-        <!-- 빨간색 사각형 위치의 4개 기능 단추 -->
+        <!-- 담장 이미지와 닿지 않게 올린 4개 기능 단추 -->
         <div class="home-actions">
           <button id="btnGoGuestbook" class="primary" type="button">방명록보기</button>
           <button id="btnGoLuckydraw" class="dark" type="button">Lucky Draw</button>
@@ -673,32 +625,32 @@
     }
     drawNewyearLoop();
 
-    // 양쪽 양 가끔 인사 + 15초마다 우→좌로 GIF 양이 뛰어가고 랜덤 폰트 "환영합니다." 따라감
-    const sheepBowLeft = document.getElementById('sheepBowLeft');
-    const sheepBowRight = document.getElementById('sheepBowRight');
+    // 15초마다 우→좌로 GIF 양(6배)이 뛰어가고 살아있는 글자 "환영합니다."(3배, 랜덤 폰트)가 따라감
     const welcomeRunner = document.getElementById('welcomeRunner');
     const runnerSheepGif = document.getElementById('runnerSheepGif');
     const runnerText = document.getElementById('runnerText');
 
-    function triggerSheepBow() {
-      if (homeScreen.classList.contains('hidden')) return;
-      const target = Math.random() < 0.5 ? sheepBowLeft : sheepBowRight;
-      target.classList.remove('is-bowing');
-      void target.offsetWidth;
-      target.classList.add('is-bowing');
+    function renderLiveWelcomeChars(text) {
+      runnerText.innerHTML = '';
+      [...text].forEach((ch, idx) => {
+        const span = document.createElement('span');
+        span.className = 'runner-char';
+        span.textContent = ch;
+        span.style.animationDelay = `${idx * 0.12}s`;
+        runnerText.appendChild(span);
+      });
     }
 
     function triggerWelcomeRunner() {
       if (homeScreen.classList.contains('hidden')) return;
       const randomFont = FONT_FAMILIES[Math.floor(Math.random() * FONT_FAMILIES.length)];
       runnerText.style.fontFamily = `'${randomFont}', sans-serif`;
+      renderLiveWelcomeChars('환영합니다.');
       welcomeRunner.classList.remove('is-running');
       void welcomeRunner.offsetWidth;
       welcomeRunner.classList.add('is-running');
     }
 
-    setInterval(triggerSheepBow, 6500);
-    setTimeout(triggerSheepBow, 1600);
     setTimeout(triggerWelcomeRunner, 2000);
     setInterval(triggerWelcomeRunner, 15000);
 
