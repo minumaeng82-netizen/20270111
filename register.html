@@ -3,257 +3,153 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>참가 등록 및 방명록 작성 · 경북초등여교장협의회 연수회</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Pretendard:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <title>참가자 방명록 등록</title>
   <style>
-    :root {
-      --bg: #FAF7F2;
-      --surface: #FFFFFF;
-      --navy: #1B2A4A;
-      --gold: #B68A40;
-      --gold-light: #EFE6D5;
-      --burgundy: #8E2A3B;
-      --text: #1E2430;
-      --muted: #667085;
-      --border: #E5DED0;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    @font-face { font-family: 'DasuFont01'; src: url('./fonts/dasu-font-01.ttf') format('truetype'); font-display: swap; }
+    @font-face { font-family: 'DasuFont02'; src: url('./fonts/dasu-font-02.ttf') format('truetype'); font-display: swap; }
+    @font-face { font-family: 'DasuFont03'; src: url('./fonts/dasu-font-03.ttf') format('truetype'); font-display: swap; }
+    @font-face { font-family: 'DasuFont04'; src: url('./fonts/dasu-font-04.ttf') format('truetype'); font-display: swap; }
+    @font-face { font-family: 'DasuFont05'; src: url('./fonts/dasu-font-05.ttf') format('truetype'); font-display: swap; }
+    @font-face { font-family: 'DasuFont06'; src: url('./fonts/dasu-font-06.ttf') format('truetype'); font-display: swap; }
+    @font-face { font-family: 'DasuFont07'; src: url('./fonts/dasu-font-07.ttf') format('truetype'); font-display: swap; }
+
     body {
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      margin: 0;
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+      display: grid;
+      place-items: center;
       padding: 20px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: url('./bg_guestbook.png') center / cover no-repeat fixed;
     }
-    .card {
+
+    .panel {
       width: 100%;
       max-width: 560px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-top: 5px solid var(--gold);
-      border-radius: 16px;
-      padding: 28px 24px;
-      box-shadow: 0 12px 32px rgba(27, 42, 74, 0.08);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.18);
     }
-    .badge {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--gold);
-      border: 1px solid var(--gold);
-      border-radius: 999px;
-      padding: 4px 12px;
-      margin-bottom: 10px;
-    }
-    h1 {
-      font-family: 'Noto Serif KR', serif;
-      font-size: 22px;
-      color: var(--navy);
-      margin-bottom: 6px;
-    }
-    .sub {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 22px;
-    }
-    .form-group { margin-bottom: 16px; }
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--navy);
-      margin-bottom: 6px;
-    }
-    select, input, textarea {
+
+    label { display: block; font-weight: 600; margin: 14px 0 6px; }
+    input, select, textarea {
       width: 100%;
-      padding: 12px 13px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 15px;
-      font-family: inherit;
-      background: #fff;
-      color: var(--text);
-    }
-    select:focus, input:focus, textarea:focus {
-      outline: none;
-      border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(182, 138, 64, 0.15);
-    }
-    .btn-submit {
-      width: 100%;
-      padding: 14px;
-      border: none;
+      padding: 12px;
       border-radius: 10px;
-      background: var(--navy);
-      color: #fff;
+      border: 1px solid #cbd5e1;
       font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 6px;
     }
-    .btn-submit:hover { background: #142038; }
-    .done-box {
-      display: none;
+
+    .preview {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      font-size: 30px;
+      min-height: 84px;
+      font-family: 'DasuFont01', sans-serif;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    button, a.btn {
+      flex: 1;
       text-align: center;
-      padding: 24px 10px;
-    }
-    .done-box h2 {
-      font-family: 'Noto Serif KR', serif;
-      color: var(--navy);
-      font-size: 22px;
-      margin-bottom: 10px;
-    }
-    .done-box p {
-      color: var(--muted);
-      font-size: 14px;
-      margin-bottom: 18px;
-      line-height: 1.6;
-    }
-    .btn-again {
-      padding: 11px 22px;
-      border: 1px solid var(--gold);
-      background: #fff;
-      color: var(--navy);
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 700;
+      padding: 12px;
+      border-radius: 10px;
+      border: 0;
+      font-size: 16px;
+      text-decoration: none;
       cursor: pointer;
     }
-    .link-row {
-      text-align: center;
-      margin-top: 14px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .link-row a { color: var(--gold); font-weight: 600; text-decoration: none; }
+
+    button[type="submit"] { background: #0f172a; color: #ffffff; }
+    a.btn { background: #e2e8f0; color: #0f172a; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div id="form-area">
-      <div class="badge">2026학년도 하반기 연수회 · 등록 전용</div>
-      <h1>참가 등록 및 방명록 작성</h1>
-      <p class="sub">경북초등여교장협의회 연수회 · 2027. 01. 11.(월)</p>
+  <form id="registerForm" class="panel">
+    <h1 style="margin:0 0 8px;">방명록 남기기</h1>
+    <p style="margin:0; color:#475569;">저장소 폰트 7종 중 하나를 골라 바로 등록할 수 있습니다.</p>
 
-      <form id="register-form" onsubmit="submitEntry(event)">
-        <div class="form-group">
-          <label for="r-region">1. 지역 선택</label>
-          <select id="r-region" required>
-            <option value="">지역을 선택해 주세요</option>
-            <option value="포항">포항</option>
-            <option value="경주">경주</option>
-            <option value="김천">김천</option>
-            <option value="안동">안동</option>
-            <option value="구미">구미</option>
-            <option value="영주">영주</option>
-            <option value="영천">영천</option>
-            <option value="상주">상주</option>
-            <option value="문경">문경</option>
-            <option value="경산">경산</option>
-            <option value="의성">의성</option>
-            <option value="청송">청송</option>
-            <option value="영양">영양</option>
-            <option value="영덕">영덕</option>
-            <option value="청도">청도</option>
-            <option value="고령">고령</option>
-            <option value="성주">성주</option>
-            <option value="칠곡">칠곡</option>
-            <option value="예천">예천</option>
-            <option value="봉화">봉화</option>
-            <option value="울진">울진</option>
-            <option value="울릉">울릉</option>
-          </select>
-        </div>
+    <label for="nameInput">이름</label>
+    <input id="nameInput" type="text" required placeholder="예: 김다수" />
 
-        <div class="form-group">
-          <label for="r-pos">2. 직위</label>
-          <input id="r-pos" type="text" required placeholder="예: 교장, 교감, 장학관 등" value="교장" />
-        </div>
+    <label for="fontSelect">폰트 선택</label>
+    <select id="fontSelect">
+      <option value="font1">다수 폰트 01</option>
+      <option value="font2">다수 폰트 02</option>
+      <option value="font3">다수 폰트 03</option>
+      <option value="font4">다수 폰트 04</option>
+      <option value="font5">다수 폰트 05</option>
+      <option value="font6">다수 폰트 06</option>
+      <option value="font7">다수 폰트 07</option>
+    </select>
 
-        <div class="form-group">
-          <label for="r-org">3. 소속기관명</label>
-          <input id="r-org" type="text" required placeholder="예: 김천다수초등학교" />
-        </div>
+    <label for="messageInput">남길 글</label>
+    <textarea id="messageInput" rows="3" required placeholder="응원 메시지나 소감을 적어주세요."></textarea>
 
-        <div class="form-group">
-          <label for="r-name">4. 본인 이름</label>
-          <input id="r-name" type="text" required placeholder="성함을 입력해 주세요" />
-        </div>
+    <div id="previewBox" class="preview">미리보기 텍스트</div>
 
-        <div class="form-group">
-          <label for="r-msg">5. 방명록 작성</label>
-          <textarea id="r-msg" rows="4" required placeholder="새해 덕담과 연수회 기대평을 남겨주세요."></textarea>
-        </div>
-
-        <button type="submit" class="btn-submit">등록하기</button>
-      </form>
+    <div class="actions">
+      <button type="submit">등록하기</button>
+      <a class="btn" href="./index.html">화면으로 이동</a>
     </div>
+  </form>
 
-    <div id="done-area" class="done-box">
-      <h2>등록이 완료되었습니다</h2>
-      <p id="done-summary"></p>
-      <button class="btn-again" onclick="resetForm()">추가 등록하기</button>
-    </div>
-
-    <div class="link-row">
-      <a href="./index.html">메인 화면(방명록 · Lucky Draw)으로 이동</a>
-    </div>
-  </div>
+  <audio id="bgmAudio" src="./guestbook_bgm.mp3" loop preload="auto"></audio>
 
   <script>
-    const SUPABASE_URL = '';
-    const SUPABASE_ANON_KEY = '';
-    const useSupabase = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
-    const sb = useSupabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-    const ENTRIES_KEY = 'gyeongbuk_workshop_entries_v1';
+    const STORAGE_KEY = 'dasu_guestbook_entries_v1';
+    const FONT_FAMILIES = {
+      font1: 'DasuFont01',
+      font2: 'DasuFont02',
+      font3: 'DasuFont03',
+      font4: 'DasuFont04',
+      font5: 'DasuFont05',
+      font6: 'DasuFont06',
+      font7: 'DasuFont07',
+    };
 
-    async function submitEntry(e) {
+    const form = document.getElementById('registerForm');
+    const nameInput = document.getElementById('nameInput');
+    const fontSelect = document.getElementById('fontSelect');
+    const messageInput = document.getElementById('messageInput');
+    const previewBox = document.getElementById('previewBox');
+    const bgmAudio = document.getElementById('bgmAudio');
+
+    function updatePreview() {
+      const fam = FONT_FAMILIES[fontSelect.value] || 'DasuFont01';
+      previewBox.style.fontFamily = `'${fam}', sans-serif`;
+      previewBox.textContent = messageInput.value.trim() || '미리보기 텍스트';
+    }
+
+    fontSelect.addEventListener('change', updatePreview);
+    messageInput.addEventListener('input', updatePreview);
+
+    window.addEventListener('pointerdown', () => {
+      if (bgmAudio && bgmAudio.paused) bgmAudio.play().catch(() => {});
+    }, { once: true });
+
+    form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const entry = {
-        id: Date.now(),
-        region: document.getElementById('r-region').value.trim(),
-        position: document.getElementById('r-pos').value.trim(),
-        organization: document.getElementById('r-org').value.trim(),
-        name: document.getElementById('r-name').value.trim(),
-        message: document.getElementById('r-msg').value.trim(),
-        status: 'approved',
-        is_winner: false
-      };
-
-      // 로컬 저장소 연동 (같은 브라우저/기기에서 index.html과 즉시 공유)
-      let list = [];
-      try {
-        const raw = localStorage.getItem(ENTRIES_KEY);
-        if (raw) list = JSON.parse(raw);
-        if (!Array.isArray(list)) list = [];
-      } catch { list = []; }
-      list.unshift(entry);
-      try { localStorage.setItem(ENTRIES_KEY, JSON.stringify(list)); } catch {}
-
-      // Supabase 연동 설정 시 DB 저장
-      if (sb) {
-        try { await sb.from('guestbook').insert([entry]); } catch {}
-      }
-
-      document.getElementById('done-summary').textContent =
-        `${entry.region} · ${entry.organization} ${entry.name} ${entry.position}님의 방명록이 등록되었습니다.`;
-      document.getElementById('form-area').style.display = 'none';
-      document.getElementById('done-area').style.display = 'block';
-    }
-
-    function resetForm() {
-      document.getElementById('register-form').reset();
-      document.getElementById('r-pos').value = '교장';
-      document.getElementById('done-area').style.display = 'none';
-      document.getElementById('form-area').style.display = 'block';
-    }
+      const entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      entries.unshift({
+        name: nameInput.value.trim(),
+        fontKey: fontSelect.value,
+        message: messageInput.value.trim(),
+        createdAt: new Date().toISOString(),
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      location.href = './index.html';
+    });
   </script>
 </body>
 </html>
