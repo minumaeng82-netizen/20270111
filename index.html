@@ -128,7 +128,7 @@
       border-color: #241d15;
     }
 
-    /* 메인 화면: 배경 이미지만 보이게 하고 하단에 4개 버튼만 배치 */
+    /* 메인 화면: 양쪽 양 사이 영역에 4개 단추 배치 */
     .home-screen {
       position: relative;
       z-index: 10;
@@ -137,36 +137,129 @@
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      padding: 0 32px clamp(34px, 6.5vh, 72px);
+      padding: 0 clamp(140px, 19vw, 290px) clamp(26px, 5.2vh, 58px);
     }
 
     #newyearCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 
+    /* 양쪽 양 인사 모션 오버레이 */
+    .sheep-bow-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .sheep-bow {
+      position: absolute;
+      bottom: clamp(8px, 1.5vh, 22px);
+      width: clamp(92px, 10vw, 150px);
+      height: clamp(92px, 10vw, 150px);
+      transform-origin: 50% 88%;
+      opacity: 0;
+    }
+
+    .sheep-bow.left { left: clamp(14px, 2vw, 38px); }
+    .sheep-bow.right { right: clamp(14px, 2vw, 38px); transform: scaleX(-1); }
+
+    .sheep-bow.is-bowing.left {
+      animation: sheepBowLeft 1.4s ease-in-out;
+    }
+
+    .sheep-bow.is-bowing.right {
+      animation: sheepBowRight 1.4s ease-in-out;
+    }
+
+    @keyframes sheepBowLeft {
+      0% { opacity: 0; transform: translateY(10px) rotate(0deg); }
+      20% { opacity: 1; transform: translateY(0) rotate(-6deg); }
+      50% { opacity: 1; transform: translateY(6px) rotate(14deg); }
+      80% { opacity: 1; transform: translateY(0) rotate(-4deg); }
+      100% { opacity: 0; transform: translateY(10px) rotate(0deg); }
+    }
+
+    @keyframes sheepBowRight {
+      0% { opacity: 0; transform: scaleX(-1) translateY(10px) rotate(0deg); }
+      20% { opacity: 1; transform: scaleX(-1) translateY(0) rotate(-6deg); }
+      50% { opacity: 1; transform: scaleX(-1) translateY(6px) rotate(14deg); }
+      80% { opacity: 1; transform: scaleX(-1) translateY(0) rotate(-4deg); }
+      100% { opacity: 0; transform: scaleX(-1) translateY(10px) rotate(0deg); }
+    }
+
+    /* 30초마다 좌→우로 뛰어가며 "환영합니다."를 남기는 이벤트 */
+    .welcome-runner {
+      position: absolute;
+      bottom: clamp(110px, 17vh, 210px);
+      left: -340px;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .welcome-runner.is-running {
+      animation: welcomeRunAcross 7.5s linear forwards;
+    }
+
+    @keyframes welcomeRunAcross {
+      0% { left: -340px; opacity: 1; }
+      6% { opacity: 1; }
+      94% { opacity: 1; }
+      100% { left: calc(100% + 120px); opacity: 0; }
+    }
+
+    .runner-sheep {
+      width: clamp(72px, 7.5vw, 112px);
+      height: clamp(72px, 7.5vw, 112px);
+      animation: sheepHop 0.42s ease-in-out infinite;
+    }
+
+    @keyframes sheepHop {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-16px) rotate(4deg); }
+    }
+
+    .runner-text {
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: rgba(255, 253, 248, 0.96);
+      border: 3px solid var(--gold);
+      font-size: clamp(22px, 2.5vw, 34px);
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+    }
+
     .home-actions {
       position: relative;
-      z-index: 2;
+      z-index: 4;
+      width: 100%;
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       justify-content: center;
-      gap: clamp(12px, 1.8vw, 24px);
+      gap: clamp(8px, 1.1vw, 16px);
     }
 
     .home-actions button {
-      min-width: clamp(150px, 15vw, 220px);
-      padding: clamp(14px, 1.8vh, 20px) clamp(20px, 2.2vw, 30px);
-      font-size: clamp(18px, 2vw, 24px);
+      flex: 1 1 0;
+      min-width: 0;
+      padding: clamp(12px, 1.5vh, 18px) clamp(10px, 1.2vw, 18px);
+      font-size: clamp(15px, 1.55vw, 22px);
       font-weight: 800;
-      border-radius: 16px;
+      border-radius: 15px;
       border: 2.5px solid rgba(154, 107, 31, 0.85);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.26);
       backdrop-filter: blur(4px);
+      white-space: nowrap;
     }
 
     .home-actions button:not(.primary):not(.dark) {
-      background: rgba(255, 253, 248, 0.94);
+      background: rgba(255, 253, 248, 0.95);
     }
 
-    /* 방명록 화면: 16:9 중앙(2027 HAPPY NEW YEAR 위치) 대형 박스 */
+    /* 방명록 화면 */
     .screen-layer {
       position: relative;
       z-index: 10;
@@ -336,9 +429,46 @@
       <div class="bg-layer" aria-hidden="true"></div>
       <canvas id="fxCanvas"></canvas>
 
-      <!-- 1. 메인화면: 배경 이미지 + 4개 단추만 표시 -->
+      <!-- 1. 메인화면: 양쪽 양 사이 영역에 4개 단추 배치 -->
       <section id="homeScreen" class="home-screen">
         <canvas id="newyearCanvas"></canvas>
+
+        <!-- 양쪽 양 인사 모션 SVG -->
+        <div class="sheep-bow-layer" aria-hidden="true">
+          <svg id="sheepBowLeft" class="sheep-bow left" viewBox="0 0 140 140">
+            <circle cx="70" cy="76" r="44" fill="#f29999" stroke="#241d15" stroke-width="3" />
+            <ellipse cx="28" cy="78" rx="14" ry="8" fill="#f7e3b5" stroke="#241d15" stroke-width="2.5" />
+            <ellipse cx="112" cy="78" rx="14" ry="8" fill="#f7e3b5" stroke="#241d15" stroke-width="2.5" />
+            <circle cx="70" cy="84" r="28" fill="#fff8ee" />
+            <circle cx="58" cy="80" r="4.5" fill="#241d15" />
+            <path d="M78 80 Q84 74 90 80" fill="none" stroke="#241d15" stroke-width="3.5" stroke-linecap="round" />
+            <ellipse cx="70" cy="91" r="6" rx="6" ry="4.5" fill="#e88a96" />
+          </svg>
+          <svg id="sheepBowRight" class="sheep-bow right" viewBox="0 0 140 140">
+            <circle cx="70" cy="76" r="44" fill="#f29999" stroke="#241d15" stroke-width="3" />
+            <ellipse cx="28" cy="78" rx="14" ry="8" fill="#f7e3b5" stroke="#241d15" stroke-width="2.5" />
+            <ellipse cx="112" cy="78" rx="14" ry="8" fill="#f7e3b5" stroke="#241d15" stroke-width="2.5" />
+            <circle cx="70" cy="84" r="28" fill="#fff8ee" />
+            <circle cx="58" cy="80" r="4.5" fill="#241d15" />
+            <path d="M78 80 Q84 74 90 80" fill="none" stroke="#241d15" stroke-width="3.5" stroke-linecap="round" />
+            <ellipse cx="70" cy="91" rx="6" ry="4.5" fill="#e88a96" />
+          </svg>
+        </div>
+
+        <!-- 30초마다 좌→우로 뛰어가며 "환영합니다."를 남기는 이벤트 -->
+        <div id="welcomeRunner" class="welcome-runner" aria-hidden="true">
+          <svg class="runner-sheep" viewBox="0 0 120 120">
+            <circle cx="60" cy="64" r="36" fill="#f29999" stroke="#241d15" stroke-width="3" />
+            <circle cx="60" cy="70" r="23" fill="#fff8ee" />
+            <circle cx="51" cy="66" r="4" fill="#241d15" />
+            <circle cx="69" cy="66" r="4" fill="#241d15" />
+            <ellipse cx="60" cy="75" rx="5" ry="3.8" fill="#e88a96" />
+            <rect x="38" y="92" width="8" height="16" rx="4" fill="#241d15" />
+            <rect x="70" y="92" width="8" height="16" rx="4" fill="#241d15" />
+          </svg>
+          <div class="runner-text">환영합니다.</div>
+        </div>
+
         <div class="home-actions">
           <button id="btnGoGuestbook" class="primary" type="button">방명록보기</button>
           <button id="btnGoLuckydraw" class="dark" type="button">Lucky Draw</button>
@@ -523,26 +653,64 @@
     resizeStageCanvases();
     window.addEventListener('resize', resizeStageCanvases);
 
-    const lanterns = Array.from({ length: 14 }, (_, i) => ({
-      x: Math.random(), y: Math.random(), r: 3.5 + (i % 4) * 2,
-      speed: 0.0004 + Math.random() * 0.0005, sway: Math.random() * Math.PI * 2,
-      color: i % 3 === 0 ? '#c7922b' : i % 3 === 1 ? '#d9534f' : '#e6c36a'
+    // 다양한 색깔 + 기존 대비 약 2배 크기 + 위로 갈수록 희미해지는 상승 원형 파티클
+    const bubbleColors = ['#e65100', '#fbc02d', '#2e7d32', '#0288d1', '#ab47bc', '#ec407a', '#ff7043', '#26a69a'];
+    const lanterns = Array.from({ length: 22 }, (_, i) => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 10 + (i % 5) * 4.5,
+      speed: 0.00045 + Math.random() * 0.00055,
+      sway: Math.random() * Math.PI * 2,
+      color: bubbleColors[i % bubbleColors.length]
     }));
 
     function drawNewyearLoop() {
       nyCtx.clearRect(0, 0, nyCanvas.width, nyCanvas.height);
       lanterns.forEach((p) => {
-        p.y -= p.speed; p.sway += 0.015;
-        if (p.y < -0.08) { p.y = 1.08; p.x = Math.random(); }
-        const drawX = p.x * nyCanvas.width + Math.sin(p.sway) * 20;
+        p.y -= p.speed;
+        p.sway += 0.015;
+        if (p.y < -0.1) {
+          p.y = 1.08;
+          p.x = Math.random();
+        }
+        const drawX = p.x * nyCanvas.width + Math.sin(p.sway) * 24;
         const drawY = p.y * nyCanvas.height;
-        nyCtx.save(); nyCtx.globalAlpha = 0.42; nyCtx.fillStyle = p.color;
-        nyCtx.beginPath(); nyCtx.ellipse(drawX, drawY, p.r * 0.85, p.r * 1.15, 0, 0, Math.PI * 2);
-        nyCtx.fill(); nyCtx.restore();
+        const fade = Math.max(0, Math.min(1, p.y * 1.15)) * 0.65;
+        nyCtx.save();
+        nyCtx.globalAlpha = fade;
+        nyCtx.fillStyle = p.color;
+        nyCtx.beginPath();
+        nyCtx.arc(drawX, drawY, p.r, 0, Math.PI * 2);
+        nyCtx.fill();
+        nyCtx.restore();
       });
       requestAnimationFrame(drawNewyearLoop);
     }
     drawNewyearLoop();
+
+    // 양쪽 양 가끔 인사 + 30초마다 좌→우 "환영합니다." 이벤트
+    const sheepBowLeft = document.getElementById('sheepBowLeft');
+    const sheepBowRight = document.getElementById('sheepBowRight');
+    const welcomeRunner = document.getElementById('welcomeRunner');
+
+    function triggerSheepBow() {
+      if (homeScreen.classList.contains('hidden')) return;
+      const target = Math.random() < 0.5 ? sheepBowLeft : sheepBowRight;
+      target.classList.remove('is-bowing');
+      void target.offsetWidth;
+      target.classList.add('is-bowing');
+    }
+
+    function triggerWelcomeRunner() {
+      if (homeScreen.classList.contains('hidden')) return;
+      welcomeRunner.classList.remove('is-running');
+      void welcomeRunner.offsetWidth;
+      welcomeRunner.classList.add('is-running');
+    }
+
+    setInterval(triggerSheepBow, 6500);
+    setTimeout(triggerSheepBow, 1600);
+    setInterval(triggerWelcomeRunner, 30000);
 
     let fireworks = [];
     function launchFireworks() {
