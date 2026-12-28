@@ -128,7 +128,7 @@
       border-color: #241d15;
     }
 
-    /* 메인 화면: 양쪽 양 사이 영역에 4개 단추 배치 */
+    /* 메인 화면: 빨간색 사각형 위치(기와 위쪽, 두 양 사이)에 4개 단추 배치 */
     .home-screen {
       position: relative;
       z-index: 10;
@@ -137,7 +137,7 @@
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      padding: 0 clamp(140px, 19vw, 290px) clamp(26px, 5.2vh, 58px);
+      padding: 0 clamp(170px, 21vw, 310px) clamp(115px, 19vh, 215px);
     }
 
     #newyearCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
@@ -162,13 +162,8 @@
     .sheep-bow.left { left: clamp(14px, 2vw, 38px); }
     .sheep-bow.right { right: clamp(14px, 2vw, 38px); transform: scaleX(-1); }
 
-    .sheep-bow.is-bowing.left {
-      animation: sheepBowLeft 1.4s ease-in-out;
-    }
-
-    .sheep-bow.is-bowing.right {
-      animation: sheepBowRight 1.4s ease-in-out;
-    }
+    .sheep-bow.is-bowing.left { animation: sheepBowLeft 1.4s ease-in-out; }
+    .sheep-bow.is-bowing.right { animation: sheepBowRight 1.4s ease-in-out; }
 
     @keyframes sheepBowLeft {
       0% { opacity: 0; transform: translateY(10px) rotate(0deg); }
@@ -186,11 +181,11 @@
       100% { opacity: 0; transform: scaleX(-1) translateY(10px) rotate(0deg); }
     }
 
-    /* 30초마다 좌→우로 뛰어가며 "환영합니다."를 남기는 이벤트 */
+    /* 15초마다 우→좌로 달려가는 양 GIF + 뒤따르는 "환영합니다." (타이틀과 기능단추 사이) */
     .welcome-runner {
       position: absolute;
-      bottom: clamp(110px, 17vh, 210px);
-      left: -340px;
+      bottom: clamp(195px, 31vh, 330px);
+      left: 105%;
       z-index: 12;
       display: flex;
       align-items: center;
@@ -200,33 +195,29 @@
     }
 
     .welcome-runner.is-running {
-      animation: welcomeRunAcross 7.5s linear forwards;
+      animation: welcomeRunRightToLeft 7.2s linear forwards;
     }
 
-    @keyframes welcomeRunAcross {
-      0% { left: -340px; opacity: 1; }
-      6% { opacity: 1; }
-      94% { opacity: 1; }
-      100% { left: calc(100% + 120px); opacity: 0; }
+    @keyframes welcomeRunRightToLeft {
+      0% { left: 105%; opacity: 1; }
+      5% { opacity: 1; }
+      95% { opacity: 1; }
+      100% { left: -460px; opacity: 0; }
     }
 
-    .runner-sheep {
-      width: clamp(72px, 7.5vw, 112px);
-      height: clamp(72px, 7.5vw, 112px);
-      animation: sheepHop 0.42s ease-in-out infinite;
-    }
-
-    @keyframes sheepHop {
-      0%, 100% { transform: translateY(0) rotate(-3deg); }
-      50% { transform: translateY(-16px) rotate(4deg); }
+    .runner-sheep-gif {
+      width: clamp(78px, 8.2vw, 124px);
+      height: auto;
+      object-fit: contain;
+      display: block;
     }
 
     .runner-text {
-      padding: 10px 22px;
+      padding: 10px 26px;
       border-radius: 999px;
       background: rgba(255, 253, 248, 0.96);
       border: 3px solid var(--gold);
-      font-size: clamp(22px, 2.5vw, 34px);
+      font-size: clamp(24px, 2.8vw, 38px);
       font-weight: 900;
       white-space: nowrap;
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
@@ -429,7 +420,7 @@
       <div class="bg-layer" aria-hidden="true"></div>
       <canvas id="fxCanvas"></canvas>
 
-      <!-- 1. 메인화면: 양쪽 양 사이 영역에 4개 단추 배치 -->
+      <!-- 1. 메인화면 -->
       <section id="homeScreen" class="home-screen">
         <canvas id="newyearCanvas"></canvas>
 
@@ -442,7 +433,7 @@
             <circle cx="70" cy="84" r="28" fill="#fff8ee" />
             <circle cx="58" cy="80" r="4.5" fill="#241d15" />
             <path d="M78 80 Q84 74 90 80" fill="none" stroke="#241d15" stroke-width="3.5" stroke-linecap="round" />
-            <ellipse cx="70" cy="91" r="6" rx="6" ry="4.5" fill="#e88a96" />
+            <ellipse cx="70" cy="91" rx="6" ry="4.5" fill="#e88a96" />
           </svg>
           <svg id="sheepBowRight" class="sheep-bow right" viewBox="0 0 140 140">
             <circle cx="70" cy="76" r="44" fill="#f29999" stroke="#241d15" stroke-width="3" />
@@ -455,20 +446,13 @@
           </svg>
         </div>
 
-        <!-- 30초마다 좌→우로 뛰어가며 "환영합니다."를 남기는 이벤트 -->
+        <!-- 15초마다 우→좌로 뛰어가며 "환영합니다."가 뒤따르는 GIF 이벤트 -->
         <div id="welcomeRunner" class="welcome-runner" aria-hidden="true">
-          <svg class="runner-sheep" viewBox="0 0 120 120">
-            <circle cx="60" cy="64" r="36" fill="#f29999" stroke="#241d15" stroke-width="3" />
-            <circle cx="60" cy="70" r="23" fill="#fff8ee" />
-            <circle cx="51" cy="66" r="4" fill="#241d15" />
-            <circle cx="69" cy="66" r="4" fill="#241d15" />
-            <ellipse cx="60" cy="75" rx="5" ry="3.8" fill="#e88a96" />
-            <rect x="38" y="92" width="8" height="16" rx="4" fill="#241d15" />
-            <rect x="70" y="92" width="8" height="16" rx="4" fill="#241d15" />
-          </svg>
-          <div class="runner-text">환영합니다.</div>
+          <img id="runnerSheepGif" class="runner-sheep-gif" src="./running_sheep.gif" alt="달려가는 양" />
+          <div id="runnerText" class="runner-text">환영합니다.</div>
         </div>
 
+        <!-- 빨간색 사각형 위치의 4개 기능 단추 -->
         <div class="home-actions">
           <button id="btnGoGuestbook" class="primary" type="button">방명록보기</button>
           <button id="btnGoLuckydraw" class="dark" type="button">Lucky Draw</button>
@@ -553,6 +537,10 @@
               <input id="homeBgInput" type="text" value="./bg_home.png" />
             </div>
             <div class="admin-row">
+              <label for="sheepGifInput"><strong>달려가는 양 GIF 경로:</strong></label>
+              <input id="sheepGifInput" type="text" value="./running_sheep.gif" />
+            </div>
+            <div class="admin-row">
               <label for="holdSecondsInput"><strong>가운데 머무름 시간(초):</strong></label>
               <input id="holdSecondsInput" type="number" min="1" max="60" step="0.5" value="3.5" />
               <button id="btnTogglePlay" class="primary" type="button">일시정지</button>
@@ -610,7 +598,7 @@
       { id: 10, region: '칠곡', school: '칠곡왜관초', name: '윤선희', message: '2027년 첫 연수, 멋진 추억과 행운이 가득하길 바랍니다.' }
     ];
 
-    // 파란색 레이어가 있는 DasuFont01은 제외
+    // 파란색 레이어가 있는 DasuFont01은 제외 (6종 랜덤)
     const FONT_FAMILIES = [
       'DasuFont02', 'DasuFont03', 'DasuFont04',
       'DasuFont05', 'DasuFont06', 'DasuFont07'
@@ -653,7 +641,7 @@
     resizeStageCanvases();
     window.addEventListener('resize', resizeStageCanvases);
 
-    // 다양한 색깔 + 기존 대비 약 2배 크기 + 위로 갈수록 희미해지는 상승 원형 파티클
+    // 다양한 색깔 + 약 2배 크기 + 위로 갈수록 희미해지는 상승 원형 파티클
     const bubbleColors = ['#e65100', '#fbc02d', '#2e7d32', '#0288d1', '#ab47bc', '#ec407a', '#ff7043', '#26a69a'];
     const lanterns = Array.from({ length: 22 }, (_, i) => ({
       x: Math.random(),
@@ -669,10 +657,7 @@
       lanterns.forEach((p) => {
         p.y -= p.speed;
         p.sway += 0.015;
-        if (p.y < -0.1) {
-          p.y = 1.08;
-          p.x = Math.random();
-        }
+        if (p.y < -0.1) { p.y = 1.08; p.x = Math.random(); }
         const drawX = p.x * nyCanvas.width + Math.sin(p.sway) * 24;
         const drawY = p.y * nyCanvas.height;
         const fade = Math.max(0, Math.min(1, p.y * 1.15)) * 0.65;
@@ -688,10 +673,12 @@
     }
     drawNewyearLoop();
 
-    // 양쪽 양 가끔 인사 + 30초마다 좌→우 "환영합니다." 이벤트
+    // 양쪽 양 가끔 인사 + 15초마다 우→좌로 GIF 양이 뛰어가고 랜덤 폰트 "환영합니다." 따라감
     const sheepBowLeft = document.getElementById('sheepBowLeft');
     const sheepBowRight = document.getElementById('sheepBowRight');
     const welcomeRunner = document.getElementById('welcomeRunner');
+    const runnerSheepGif = document.getElementById('runnerSheepGif');
+    const runnerText = document.getElementById('runnerText');
 
     function triggerSheepBow() {
       if (homeScreen.classList.contains('hidden')) return;
@@ -703,6 +690,8 @@
 
     function triggerWelcomeRunner() {
       if (homeScreen.classList.contains('hidden')) return;
+      const randomFont = FONT_FAMILIES[Math.floor(Math.random() * FONT_FAMILIES.length)];
+      runnerText.style.fontFamily = `'${randomFont}', sans-serif`;
       welcomeRunner.classList.remove('is-running');
       void welcomeRunner.offsetWidth;
       welcomeRunner.classList.add('is-running');
@@ -710,7 +699,8 @@
 
     setInterval(triggerSheepBow, 6500);
     setTimeout(triggerSheepBow, 1600);
-    setInterval(triggerWelcomeRunner, 30000);
+    setTimeout(triggerWelcomeRunner, 2000);
+    setInterval(triggerWelcomeRunner, 15000);
 
     let fireworks = [];
     function launchFireworks() {
@@ -830,6 +820,7 @@
     const guestMessage = document.getElementById('guestMessage');
     const holdSecondsInput = document.getElementById('holdSecondsInput');
     const homeBgInput = document.getElementById('homeBgInput');
+    const sheepGifInput = document.getElementById('sheepGifInput');
     const guestBgInput = document.getElementById('guestBgInput');
     const btnTogglePlay = document.getElementById('btnTogglePlay');
 
@@ -868,9 +859,11 @@
 
     document.getElementById('btnApplyAdminSettings').addEventListener('click', () => {
       const homeBgPath = (homeBgInput.value || './bg_home.png').trim();
+      const sheepGifPath = (sheepGifInput.value || './running_sheep.gif').trim();
       const guestBgPath = (guestBgInput.value || './bg_guestbook.png').trim();
       document.documentElement.style.setProperty('--home-bg', `url("${homeBgPath}")`);
       document.documentElement.style.setProperty('--guestbook-bg', `url("${guestBgPath}")`);
+      runnerSheepGif.src = sheepGifPath;
       playTone(740, 0.08, 'sine', 0.05);
       switchMode('home');
     });
