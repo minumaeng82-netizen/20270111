@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>김천다수초등학교 방명록 &amp; 럭키드로우</title>
+  <title>김천다수초등학교 행사</title>
   <style>
     @font-face { font-family: 'DasuFont01'; src: url('./fonts/dasu-font-01.ttf') format('truetype'); font-display: swap; }
     @font-face { font-family: 'DasuFont02'; src: url('./fonts/dasu-font-02.ttf') format('truetype'); font-display: swap; }
@@ -14,7 +14,7 @@
     @font-face { font-family: 'DasuFont07'; src: url('./fonts/dasu-font-07.ttf') format('truetype'); font-display: swap; }
 
     :root {
-      --participant-font: 'DasuFont01';
+      --bg-home: url('./bg_guestbook.png');
       --bg-guestbook: url('./bg_guestbook.png');
       --bg-luckydraw: url('./bg_luckydraw.png');
     }
@@ -25,317 +25,260 @@
       margin: 0;
       min-height: 100vh;
       font-family: system-ui, -apple-system, sans-serif;
-      color: #1f2937;
-      background: var(--bg-guestbook) center / cover no-repeat fixed;
+      color: #0f172a;
+      background: var(--bg-home) center / cover no-repeat fixed;
       transition: background-image 0.25s ease;
     }
 
-    body.mode-guestbook { background-image: var(--bg-guestbook); }
-    body.mode-luckydraw { background-image: var(--bg-luckydraw); }
+    body.screen-home { background-image: var(--bg-home); }
+    body.screen-guestbook { background-image: var(--bg-guestbook); }
+    body.screen-luckydraw { background-image: var(--bg-luckydraw); }
 
-    .topbar {
+    .screen {
+      min-height: 100vh;
+      padding: 28px 20px 48px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+      flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      padding: 14px 20px;
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
     }
 
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .home-box {
+      margin: auto;
+      width: 100%;
+      max-width: 560px;
+      text-align: center;
+      padding: 40px 28px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+    }
 
-    button, select, input {
-      padding: 8px 12px;
-      border-radius: 8px;
+    .event-title {
+      margin: 0 0 28px;
+      font-size: clamp(28px, 5vw, 44px);
+      line-height: 1.25;
+      font-weight: 800;
+    }
+
+    .choice-buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+    }
+
+    button {
+      padding: 14px 18px;
+      border-radius: 12px;
       border: 1px solid #cbd5e1;
       background: #ffffff;
       color: #0f172a;
-      font-size: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    button { cursor: pointer; }
-    button.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+    button.primary {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
 
-    .wrap {
-      max-width: 1120px;
-      margin: 28px auto;
-      padding: 0 16px 48px;
+    .view-wrap {
+      width: 100%;
+      max-width: 1080px;
       display: grid;
-      gap: 20px;
+      gap: 18px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px);
     }
 
     .card {
-      background: rgba(255, 255, 255, 0.93);
-      backdrop-filter: blur(6px);
-      border-radius: 16px;
       padding: 24px;
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
     }
 
-    .settings-grid {
+    .guest-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
     }
 
-    .setting-box {
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 16px;
+    .guest-card {
+      padding: 18px;
+      border-radius: 14px;
       background: #ffffff;
+      border: 1px solid #e2e8f0;
     }
 
-    .setting-row { display: flex; gap: 8px; margin-top: 10px; }
-    .setting-row input { flex: 1; min-width: 0; }
+    .guest-name {
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 8px;
+    }
 
-    .participant-output {
-      font-family: var(--participant-font), sans-serif;
-      font-size: clamp(28px, 4vw, 48px);
+    .guest-text {
+      font-size: 28px;
       line-height: 1.45;
       word-break: keep-all;
       white-space: pre-wrap;
     }
 
-    .guest-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 14px;
-      margin-top: 16px;
+    .draw-stage {
+      text-align: center;
+      padding: 36px 18px;
     }
 
-    .guest-item {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 16px;
-      cursor: pointer;
+    .draw-result {
+      margin: 20px 0 26px;
+      font-size: clamp(30px, 5vw, 52px);
+      font-weight: 800;
+      word-break: keep-all;
     }
 
-    .guest-meta { font-size: 12px; color: #64748b; margin-bottom: 8px; }
-    .winner-box { text-align: center; padding: 28px 16px; }
-    .hidden { display: none; }
-
-    @media print {
-      .topbar, .no-print { display: none !important; }
-      body { background: #ffffff !important; }
-      .card { box-shadow: none; background: #ffffff; }
-    }
+    .hidden { display: none !important; }
   </style>
 </head>
-<body class="mode-guestbook">
-  <header class="topbar">
-    <div class="controls">
-      <button id="btnGuestbook" class="active" type="button">방명록 모드</button>
-      <button id="btnLuckydraw" type="button">럭키드로우 모드</button>
-      <button id="btnSettings" type="button">기본 세팅</button>
+<body class="screen-home">
+  <!-- 1. 처음 화면 -->
+  <section id="homeScreen" class="screen">
+    <div class="home-box">
+      <h1 id="eventTitle" class="event-title">김천다수초등학교 클라이맥스 페스티벌</h1>
+      <div class="choice-buttons">
+        <button id="goGuestbook" class="primary" type="button">방명록 보기</button>
+        <button id="goLuckydraw" type="button">Lucky Draw</button>
+      </div>
     </div>
+  </section>
 
-    <div class="controls">
-      <label style="display:flex; align-items:center; gap:6px; font-size:14px; cursor:pointer;">
-        <input id="randomFontToggle" type="checkbox" checked />
-        방명록 폰트 랜덤
-      </label>
-      <select id="fontSelect" aria-label="출력 폰트 선택">
-        <option value="font1">다수 폰트 01</option>
-        <option value="font2">다수 폰트 02</option>
-        <option value="font3">다수 폰트 03</option>
-        <option value="font4">다수 폰트 04</option>
-        <option value="font5">다수 폰트 05</option>
-        <option value="font6">다수 폰트 06</option>
-        <option value="font7">다수 폰트 07</option>
-      </select>
-      <button id="bgmToggle" type="button">BGM 켜기</button>
-      <button id="printBtn" type="button">인쇄/출력</button>
-    </div>
-  </header>
-
-  <main class="wrap">
-    <section id="settingsSection" class="card hidden no-print">
-      <h2 style="margin:0 0 14px;">기본 세팅</h2>
-      <div class="settings-grid">
-        <div class="setting-box">
-          <strong>방명록 배경이미지</strong>
-          <div class="setting-row">
-            <input id="guestbookBgInput" type="text" />
-            <button id="guestbookBgReset" type="button">기본값</button>
-            <button id="guestbookBgApply" class="active" type="button">적용</button>
-          </div>
-          <div id="guestbookBgCurrent" class="guest-meta" style="margin-top:8px;">현재: ./bg_guestbook.png</div>
-        </div>
-
-        <div class="setting-box">
-          <strong>럭키드로우 배경이미지</strong>
-          <div class="setting-row">
-            <input id="luckydrawBgInput" type="text" />
-            <button id="luckydrawBgReset" type="button">기본값</button>
-            <button id="luckydrawBgApply" class="active" type="button">적용</button>
-          </div>
-          <div id="luckydrawBgCurrent" class="guest-meta" style="margin-top:8px;">현재: ./bg_luckydraw.png</div>
+  <!-- 2. 방명록 보기 화면 -->
+  <section id="guestbookScreen" class="screen hidden">
+    <div class="view-wrap">
+      <div class="top-bar">
+        <button class="back-home" type="button">처음으로</button>
+        <div style="display:flex; gap:8px;">
+          <button id="reshuffleFonts" type="button">폰트 다시 섞기</button>
+          <button id="guestBgmToggle" class="primary" type="button">BGM 켜기</button>
         </div>
       </div>
-    </section>
-
-    <section id="guestbookSection" class="card">
-      <div class="guest-meta">선택된 폰트 상태: <span id="fontStatus">로딩 대기</span></div>
-      <div id="featuredMessage" class="participant-output">오늘도 김천다수초등학교 행사에 함께해 주셔서 감사합니다.</div>
-      <div id="guestList" class="guest-list"></div>
-    </section>
-
-    <section id="luckydrawSection" class="card hidden">
-      <div class="winner-box">
-        <div class="guest-meta">럭키드로우 추첨 결과</div>
-        <div id="winnerDisplay" class="participant-output">추첨 버튼을 눌러주세요</div>
-        <div class="controls no-print" style="justify-content:center; margin-top:20px;">
-          <button id="drawBtn" class="active" type="button">추첨하기</button>
-        </div>
+      <div class="card">
+        <div id="guestGrid" class="guest-grid"></div>
       </div>
-    </section>
-  </main>
+    </div>
+  </section>
 
-  <audio id="bgmAudio" src="./guestbook_bgm.mp3" loop preload="auto"></audio>
+  <!-- 3. Lucky Draw 화면 -->
+  <section id="luckydrawScreen" class="screen hidden">
+    <div class="view-wrap">
+      <div class="top-bar">
+        <button class="back-home" type="button">처음으로</button>
+        <button id="digitalBgmToggle" class="primary" type="button">디지털 음악 끄기</button>
+      </div>
+      <div class="card draw-stage">
+        <div class="guest-name">LUCKY DRAW</div>
+        <div id="drawResult" class="draw-result">추첨 버튼을 눌러주세요</div>
+        <button id="drawAction" class="primary" type="button">추첨하기</button>
+      </div>
+    </div>
+  </section>
+
+  <audio id="guestBgmAudio" src="./guestbook_bgm.mp3" loop preload="auto"></audio>
 
   <script>
-    const ENTRIES_STORAGE_KEY = 'dasu_guestbook_entries_v1';
-    const SETTINGS_STORAGE_KEY = 'dasu_app_settings_v1';
+    const ENTRIES_KEY = 'dasu_guestbook_entries_v1';
+    const RANDOM_FONTS = [
+      'DasuFont01', 'DasuFont02', 'DasuFont03', 'DasuFont04',
+      'DasuFont05', 'DasuFont06', 'DasuFont07'
+    ];
 
-    const DEFAULT_SETTINGS = {
-      guestbookBg: './bg_guestbook.png',
-      luckydrawBg: './bg_luckydraw.png',
-      bgmSrc: './guestbook_bgm.mp3',
-      defaultFontKey: 'font1',
-      randomFont: true,
-    };
+    const DEFAULT_ENTRIES = [
+      { name: '김다수', message: '오늘 행사 정말 최고예요!' },
+      { name: '이온마음', message: '친구들과 함께한 소중한 시간입니다.' },
+      { name: '박문원', message: '다수초등학교 파이팅!' }
+    ];
 
-    const FONT_KEYS = ['font1', 'font2', 'font3', 'font4', 'font5', 'font6', 'font7'];
-    const DASU_FONTS = {
-      font1: 'DasuFont01',
-      font2: 'DasuFont02',
-      font3: 'DasuFont03',
-      font4: 'DasuFont04',
-      font5: 'DasuFont05',
-      font6: 'DasuFont06',
-      font7: 'DasuFont07',
-    };
+    const homeScreen = document.getElementById('homeScreen');
+    const guestbookScreen = document.getElementById('guestbookScreen');
+    const luckydrawScreen = document.getElementById('luckydrawScreen');
+    const guestGrid = document.getElementById('guestGrid');
+    const guestBgmAudio = document.getElementById('guestBgmAudio');
+    const guestBgmToggle = document.getElementById('guestBgmToggle');
+    const digitalBgmToggle = document.getElementById('digitalBgmToggle');
+    const drawResult = document.getElementById('drawResult');
 
-    function pickRandomFontKey() {
-      return FONT_KEYS[Math.floor(Math.random() * FONT_KEYS.length)];
-    }
+    // --- Lucky Draw 전용 Web Audio 디지털 음악 ---
+    let audioCtx = null;
+    let digitalTimer = null;
+    let digitalStep = 0;
+    let digitalPlaying = false;
+    const DIGITAL_NOTES = [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25, 880.0, 1046.5];
 
-    function normalizeAssetPath(value, fallback) {
-      const trimmed = String(value || '').trim();
-      if (!trimmed || trimmed === './bg_' || trimmed.includes('bg_2027.png')) {
-        return fallback;
-      }
-      return trimmed;
-    }
+    function startDigitalMusic() {
+      if (digitalPlaying) return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      audioCtx = audioCtx || new AudioContextClass();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      digitalPlaying = true;
+      digitalBgmToggle.textContent = '디지털 음악 끄기';
 
-    function loadSettings() {
-      let saved = {};
-      try {
-        saved = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || '{}') || {};
-      } catch (_) {
-        saved = {};
-      }
-
-      const normalized = {
-        guestbookBg: normalizeAssetPath(saved.guestbookBg, DEFAULT_SETTINGS.guestbookBg),
-        luckydrawBg: normalizeAssetPath(saved.luckydrawBg, DEFAULT_SETTINGS.luckydrawBg),
-        bgmSrc: normalizeAssetPath(saved.bgmSrc, DEFAULT_SETTINGS.bgmSrc),
-        defaultFontKey: DASU_FONTS[saved.defaultFontKey]
-          ? saved.defaultFontKey
-          : DEFAULT_SETTINGS.defaultFontKey,
-        randomFont: typeof saved.randomFont === 'boolean' ? saved.randomFont : true,
+      const playTone = () => {
+        if (!digitalPlaying || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(DIGITAL_NOTES[digitalStep % DIGITAL_NOTES.length], now);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+        digitalStep += 1;
       };
-      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(normalized));
-      return normalized;
+
+      playTone();
+      digitalTimer = setInterval(playTone, 200);
     }
 
-    let settings = loadSettings();
-
-    const btnGuestbook = document.getElementById('btnGuestbook');
-    const btnLuckydraw = document.getElementById('btnLuckydraw');
-    const btnSettings = document.getElementById('btnSettings');
-    const randomFontToggle = document.getElementById('randomFontToggle');
-    const settingsSection = document.getElementById('settingsSection');
-    const guestbookSection = document.getElementById('guestbookSection');
-    const luckydrawSection = document.getElementById('luckydrawSection');
-    const guestbookBgInput = document.getElementById('guestbookBgInput');
-    const luckydrawBgInput = document.getElementById('luckydrawBgInput');
-    const guestbookBgCurrent = document.getElementById('guestbookBgCurrent');
-    const luckydrawBgCurrent = document.getElementById('luckydrawBgCurrent');
-    const fontSelect = document.getElementById('fontSelect');
-    const fontStatus = document.getElementById('fontStatus');
-    const featuredMessage = document.getElementById('featuredMessage');
-    const guestList = document.getElementById('guestList');
-    const drawBtn = document.getElementById('drawBtn');
-    const winnerDisplay = document.getElementById('winnerDisplay');
-    const printBtn = document.getElementById('printBtn');
-    const bgmAudio = document.getElementById('bgmAudio');
-    const bgmToggle = document.getElementById('bgmToggle');
-
-    function syncSettings() {
-      document.documentElement.style.setProperty('--bg-guestbook', `url("${settings.guestbookBg}")`);
-      document.documentElement.style.setProperty('--bg-luckydraw', `url("${settings.luckydrawBg}")`);
-      guestbookBgInput.value = settings.guestbookBg;
-      luckydrawBgInput.value = settings.luckydrawBg;
-      guestbookBgCurrent.textContent = `현재: ${settings.guestbookBg}`;
-      luckydrawBgCurrent.textContent = `현재: ${settings.luckydrawBg}`;
-      randomFontToggle.checked = settings.randomFont;
-
-      if (bgmAudio.getAttribute('src') !== settings.bgmSrc) {
-        bgmAudio.setAttribute('src', settings.bgmSrc);
-        bgmAudio.load();
+    function stopDigitalMusic() {
+      digitalPlaying = false;
+      if (digitalTimer) {
+        clearInterval(digitalTimer);
+        digitalTimer = null;
       }
-      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+      digitalBgmToggle.textContent = '디지털 음악 켜기';
     }
 
-    function loadEntries() {
-      let entries = [];
+    function stopGuestBgm() {
+      guestBgmAudio.pause();
+      guestBgmToggle.textContent = 'BGM 켜기';
+    }
+
+    function pickRandomFont() {
+      return RANDOM_FONTS[Math.floor(Math.random() * RANDOM_FONTS.length)];
+    }
+
+    function getEntries() {
       try {
-        const raw = JSON.parse(localStorage.getItem(ENTRIES_STORAGE_KEY) || '[]');
-        entries = Array.isArray(raw) ? raw : [];
-      } catch (_) {
-        entries = [];
-      }
-
-      let mutated = false;
-      const normalized = entries.map((item) => {
-        if (!DASU_FONTS[item.fontKey]) {
-          mutated = true;
-          return { ...item, fontKey: pickRandomFontKey() };
-        }
-        return item;
-      });
-      if (mutated) {
-        localStorage.setItem(ENTRIES_STORAGE_KEY, JSON.stringify(normalized));
-      }
-      return normalized;
-    }
-
-    async function applyFont(fontKey) {
-      const family = DASU_FONTS[fontKey] || 'DasuFont01';
-      document.documentElement.style.setProperty('--participant-font', `'${family}'`);
-      fontStatus.textContent = `${family} 불러오는 중...`;
-      try {
-        await document.fonts.load(`32px "${family}"`);
-        await document.fonts.ready;
-        fontStatus.textContent = `${family} 적용 완료`;
-      } catch (_) {
-        fontStatus.textContent = `${family} (기본 폴백 확인 필요)`;
-      }
-    }
-
-    function setMode(mode) {
-      const isDraw = mode === 'luckydraw';
-      document.body.classList.toggle('mode-luckydraw', isDraw);
-      document.body.classList.toggle('mode-guestbook', !isDraw);
-      btnLuckydraw.classList.toggle('active', isDraw);
-      btnGuestbook.classList.toggle('active', !isDraw);
-      luckydrawSection.classList.toggle('hidden', !isDraw);
-      guestbookSection.classList.toggle('hidden', isDraw);
+        const parsed = JSON.parse(localStorage.getItem(ENTRIES_KEY) || 'null');
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      } catch (_) {}
+      return DEFAULT_ENTRIES;
     }
 
     function escapeHtml(str) {
@@ -344,120 +287,74 @@
       }[m]));
     }
 
-    function renderEntries() {
-      const entries = loadEntries();
-      guestList.innerHTML = '';
-
-      if (entries.length > 0) {
-        const latest = entries[0];
-        const latestKey = settings.randomFont ? (latest.fontKey || pickRandomFontKey()) : settings.defaultFontKey;
-        featuredMessage.textContent = `${latest.name}: ${latest.message}`;
-        fontSelect.value = latestKey;
-        applyFont(latestKey);
-      }
-
+    function renderGuestbookRandom() {
+      const entries = getEntries();
+      guestGrid.innerHTML = '';
       entries.forEach((item) => {
-        const key = settings.randomFont ? (item.fontKey || pickRandomFontKey()) : settings.defaultFontKey;
-        const family = DASU_FONTS[key] || 'DasuFont01';
+        const randomFont = pickRandomFont();
         const card = document.createElement('article');
-        card.className = 'guest-item';
+        card.className = 'guest-card';
         card.innerHTML = `
-          <div class="guest-meta">${escapeHtml(item.name)} · ${escapeHtml(family)}</div>
-          <div class="participant-output" style="font-family:'${family}', sans-serif; font-size:24px;">${escapeHtml(item.message)}</div>
+          <div class="guest-name">${escapeHtml(item.name)}</div>
+          <div class="guest-text" style="font-family:'${randomFont}', sans-serif;">${escapeHtml(item.message)}</div>
         `;
-        card.addEventListener('click', () => {
-          featuredMessage.textContent = `${item.name}: ${item.message}`;
-          fontSelect.value = key;
-          applyFont(key);
-        });
-        guestList.appendChild(card);
+        guestGrid.appendChild(card);
       });
     }
 
-    btnGuestbook.addEventListener('click', () => setMode('guestbook'));
-    btnLuckydraw.addEventListener('click', () => setMode('luckydraw'));
-    btnSettings.addEventListener('click', () => settingsSection.classList.toggle('hidden'));
+    function showScreen(target) {
+      document.body.classList.remove('screen-home', 'screen-guestbook', 'screen-luckydraw');
+      homeScreen.classList.add('hidden');
+      guestbookScreen.classList.add('hidden');
+      luckydrawScreen.classList.add('hidden');
 
-    randomFontToggle.addEventListener('change', (e) => {
-      settings.randomFont = e.target.checked;
-      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
-      renderEntries();
-    });
+      if (target === 'guestbook') {
+        stopDigitalMusic();
+        document.body.classList.add('screen-guestbook');
+        guestbookScreen.classList.remove('hidden');
+        renderGuestbookRandom();
+      } else if (target === 'luckydraw') {
+        stopGuestBgm();
+        document.body.classList.add('screen-luckydraw');
+        luckydrawScreen.classList.remove('hidden');
+        startDigitalMusic();
+      } else {
+        stopDigitalMusic();
+        stopGuestBgm();
+        document.body.classList.add('screen-home');
+        homeScreen.classList.remove('hidden');
+      }
+    }
 
-    document.getElementById('guestbookBgReset').addEventListener('click', () => {
-      settings.guestbookBg = DEFAULT_SETTINGS.guestbookBg;
-      syncSettings();
-    });
-    document.getElementById('luckydrawBgReset').addEventListener('click', () => {
-      settings.luckydrawBg = DEFAULT_SETTINGS.luckydrawBg;
-      syncSettings();
-    });
-    document.getElementById('guestbookBgApply').addEventListener('click', () => {
-      settings.guestbookBg = normalizeAssetPath(guestbookBgInput.value, DEFAULT_SETTINGS.guestbookBg);
-      syncSettings();
-    });
-    document.getElementById('luckydrawBgApply').addEventListener('click', () => {
-      settings.luckydrawBg = normalizeAssetPath(luckydrawBgInput.value, DEFAULT_SETTINGS.luckydrawBg);
-      syncSettings();
-    });
-
-    fontSelect.addEventListener('change', (e) => {
-      settings.defaultFontKey = e.target.value;
-      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
-      applyFont(e.target.value);
+    document.getElementById('goGuestbook').addEventListener('click', () => showScreen('guestbook'));
+    document.getElementById('goLuckydraw').addEventListener('click', () => showScreen('luckydraw'));
+    document.querySelectorAll('.back-home').forEach((btn) => {
+      btn.addEventListener('click', () => showScreen('home'));
     });
 
-    bgmToggle.addEventListener('click', async () => {
-      if (bgmAudio.paused) {
+    document.getElementById('reshuffleFonts').addEventListener('click', renderGuestbookRandom);
+
+    guestBgmToggle.addEventListener('click', async () => {
+      if (guestBgmAudio.paused) {
         try {
-          await bgmAudio.play();
-          bgmToggle.textContent = 'BGM 끄기';
+          await guestBgmAudio.play();
+          guestBgmToggle.textContent = 'BGM 끄기';
         } catch (_) {}
       } else {
-        bgmAudio.pause();
-        bgmToggle.textContent = 'BGM 켜기';
+        stopGuestBgm();
       }
     });
 
-    window.addEventListener('pointerdown', async () => {
-      if (bgmAudio && bgmAudio.paused) {
-        try {
-          await bgmAudio.play();
-          bgmToggle.textContent = 'BGM 끄기';
-        } catch (_) {}
-      }
-    }, { once: true });
+    digitalBgmToggle.addEventListener('click', () => {
+      if (digitalPlaying) stopDigitalMusic();
+      else startDigitalMusic();
+    });
 
-    drawBtn.addEventListener('click', () => {
-      const entries = loadEntries();
-      if (entries.length === 0) {
-        winnerDisplay.textContent = '등록된 참가자가 없습니다.';
-        return;
-      }
+    document.getElementById('drawAction').addEventListener('click', () => {
+      const entries = getEntries();
       const picked = entries[Math.floor(Math.random() * entries.length)];
-      const family = DASU_FONTS[picked.fontKey] || 'DasuFont01';
-      winnerDisplay.style.fontFamily = `'${family}', sans-serif`;
-      winnerDisplay.textContent = `${picked.name} — ${picked.message}`;
+      drawResult.textContent = `${picked.name} — ${picked.message}`;
     });
-
-    printBtn.addEventListener('click', async () => {
-      await applyFont(fontSelect.value);
-      window.print();
-    });
-
-    window.addEventListener('storage', (e) => {
-      if (e.key === ENTRIES_STORAGE_KEY) renderEntries();
-      if (e.key === SETTINGS_STORAGE_KEY) {
-        settings = loadSettings();
-        syncSettings();
-      }
-    });
-
-    syncSettings();
-    setMode('guestbook');
-    fontSelect.value = settings.defaultFontKey;
-    applyFont(settings.defaultFontKey);
-    renderEntries();
   </script>
 </body>
 </html>
