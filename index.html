@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>김천다수초등학교 진행자 화면</title>
+  <title>김천다수초등학교 방명록 &amp; 럭키드로우</title>
   <style>
     @font-face { font-family: 'DasuFont01'; src: url('./fonts/dasu-font-01.ttf') format('truetype'); font-display: swap; }
     @font-face { font-family: 'DasuFont02'; src: url('./fonts/dasu-font-02.ttf') format('truetype'); font-display: swap; }
@@ -134,6 +134,10 @@
     </div>
 
     <div class="controls">
+      <label style="display:flex; align-items:center; gap:6px; font-size:14px; cursor:pointer;">
+        <input id="randomFontToggle" type="checkbox" checked />
+        방명록 폰트 랜덤
+      </label>
       <select id="fontSelect" aria-label="출력 폰트 선택">
         <option value="font1">다수 폰트 01</option>
         <option value="font2">다수 폰트 02</option>
@@ -202,8 +206,10 @@
       luckydrawBg: './bg_luckydraw.png',
       bgmSrc: './guestbook_bgm.mp3',
       defaultFontKey: 'font1',
+      randomFont: true,
     };
 
+    const FONT_KEYS = ['font1', 'font2', 'font3', 'font4', 'font5', 'font6', 'font7'];
     const DASU_FONTS = {
       font1: 'DasuFont01',
       font2: 'DasuFont02',
@@ -213,6 +219,10 @@
       font6: 'DasuFont06',
       font7: 'DasuFont07',
     };
+
+    function pickRandomFontKey() {
+      return FONT_KEYS[Math.floor(Math.random() * FONT_KEYS.length)];
+    }
 
     function normalizeAssetPath(value, fallback) {
       const trimmed = String(value || '').trim();
@@ -237,6 +247,7 @@
         defaultFontKey: DASU_FONTS[saved.defaultFontKey]
           ? saved.defaultFontKey
           : DEFAULT_SETTINGS.defaultFontKey,
+        randomFont: typeof saved.randomFont === 'boolean' ? saved.randomFont : true,
       };
       localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(normalized));
       return normalized;
@@ -247,6 +258,7 @@
     const btnGuestbook = document.getElementById('btnGuestbook');
     const btnLuckydraw = document.getElementById('btnLuckydraw');
     const btnSettings = document.getElementById('btnSettings');
+    const randomFontToggle = document.getElementById('randomFontToggle');
     const settingsSection = document.getElementById('settingsSection');
     const guestbookSection = document.getElementById('guestbookSection');
     const luckydrawSection = document.getElementById('luckydrawSection');
@@ -271,6 +283,7 @@
       luckydrawBgInput.value = settings.luckydrawBg;
       guestbookBgCurrent.textContent = `현재: ${settings.guestbookBg}`;
       luckydrawBgCurrent.textContent = `현재: ${settings.luckydrawBg}`;
+      randomFontToggle.checked = settings.randomFont;
 
       if (bgmAudio.getAttribute('src') !== settings.bgmSrc) {
         bgmAudio.setAttribute('src', settings.bgmSrc);
@@ -280,12 +293,26 @@
     }
 
     function loadEntries() {
+      let entries = [];
       try {
         const raw = JSON.parse(localStorage.getItem(ENTRIES_STORAGE_KEY) || '[]');
-        return Array.isArray(raw) ? raw : [];
+        entries = Array.isArray(raw) ? raw : [];
       } catch (_) {
-        return [];
+        entries = [];
       }
+
+      let mutated = false;
+      const normalized = entries.map((item) => {
+        if (!DASU_FONTS[item.fontKey]) {
+          mutated = true;
+          return { ...item, fontKey: pickRandomFontKey() };
+        }
+        return item;
+      });
+      if (mutated) {
+        localStorage.setItem(ENTRIES_STORAGE_KEY, JSON.stringify(normalized));
+      }
+      return normalized;
     }
 
     async function applyFont(fontKey) {
@@ -323,23 +350,23 @@
 
       if (entries.length > 0) {
         const latest = entries[0];
+        const latestKey = settings.randomFont ? (latest.fontKey || pickRandomFontKey()) : settings.defaultFontKey;
         featuredMessage.textContent = `${latest.name}: ${latest.message}`;
-        const key = DASU_FONTS[latest.fontKey] ? latest.fontKey : settings.defaultFontKey;
-        fontSelect.value = key;
-        applyFont(key);
+        fontSelect.value = latestKey;
+        applyFont(latestKey);
       }
 
       entries.forEach((item) => {
+        const key = settings.randomFont ? (item.fontKey || pickRandomFontKey()) : settings.defaultFontKey;
+        const family = DASU_FONTS[key] || 'DasuFont01';
         const card = document.createElement('article');
         card.className = 'guest-item';
-        const family = DASU_FONTS[item.fontKey] || 'DasuFont01';
         card.innerHTML = `
           <div class="guest-meta">${escapeHtml(item.name)} · ${escapeHtml(family)}</div>
           <div class="participant-output" style="font-family:'${family}', sans-serif; font-size:24px;">${escapeHtml(item.message)}</div>
         `;
         card.addEventListener('click', () => {
           featuredMessage.textContent = `${item.name}: ${item.message}`;
-          const key = DASU_FONTS[item.fontKey] ? item.fontKey : settings.defaultFontKey;
           fontSelect.value = key;
           applyFont(key);
         });
@@ -350,6 +377,12 @@
     btnGuestbook.addEventListener('click', () => setMode('guestbook'));
     btnLuckydraw.addEventListener('click', () => setMode('luckydraw'));
     btnSettings.addEventListener('click', () => settingsSection.classList.toggle('hidden'));
+
+    randomFontToggle.addEventListener('change', (e) => {
+      settings.randomFont = e.target.checked;
+      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+      renderEntries();
+    });
 
     document.getElementById('guestbookBgReset').addEventListener('click', () => {
       settings.guestbookBg = DEFAULT_SETTINGS.guestbookBg;
@@ -421,8 +454,9 @@
     });
 
     syncSettings();
+    setMode('guestbook');
     fontSelect.value = settings.defaultFontKey;
-    applyFont(fontSelect.value);
+    applyFont(settings.defaultFontKey);
     renderEntries();
   </script>
 </body>
