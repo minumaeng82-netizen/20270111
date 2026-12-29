@@ -2,978 +2,341 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2026 하반기 경북초등여교장 협의회 연수</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2026 하반기 경북초등여교장협의회 연수 등록부</title>
   <style>
-    @font-face { font-family: 'DasuFont02'; src: url('./fonts/dasu-font-02.ttf') format('truetype'); font-display: swap; }
-    @font-face { font-family: 'DasuFont03'; src: url('./fonts/dasu-font-03.ttf') format('truetype'); font-display: swap; }
-    @font-face { font-family: 'DasuFont04'; src: url('./fonts/dasu-font-04.ttf') format('truetype'); font-display: swap; }
-    @font-face { font-family: 'DasuFont05'; src: url('./fonts/dasu-font-05.ttf') format('truetype'); font-display: swap; }
-    @font-face { font-family: 'DasuFont06'; src: url('./fonts/dasu-font-06.ttf') format('truetype'); font-display: swap; }
-    @font-face { font-family: 'DasuFont07'; src: url('./fonts/dasu-font-07.ttf') format('truetype'); font-display: swap; }
-
     :root {
-      --home-bg: url('./bg_home.png'), linear-gradient(135deg, #fbf7ee 0%, #f3ead6 52%, #e8dcc0 100%);
-      --guestbook-bg: url('./bg_guestbook.png');
-      --luckydraw-bg: url('./bg_luckydraw.png');
+      --bg-page: linear-gradient(160deg, #fbf7ee 0%, #f3ead6 55%, #e8dcc0 100%);
       --gold: #9a6b1f;
+      --gold-dark: #7a5315;
+      --ink: #1f1a14;
+      --muted: #6b5e4c;
+      --card-bg: rgba(255, 253, 248, 0.96);
+      --border: #d9c9a8;
     }
 
-    * {
-      box-sizing: border-box;
-      color: #000000;
-      -webkit-text-fill-color: #000000;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       margin: 0;
       width: 100%;
       height: 100%;
-      background: #141210;
-      font-family: 'Pretendard', system-ui, -apple-system, sans-serif;
-      overflow: hidden;
-    }
-
-    /* 16:9 가로 무대 컨테이너 */
-    .viewport-shell {
-      width: 100vw;
-      height: 100vh;
+      background: #1a1612;
+      font-family: 'Pretendard', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      color: var(--ink);
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #141210;
-      position: relative;
-    }
-
-    .stage-frame {
-      width: min(100vw, calc(100vh * 16 / 9));
-      height: min(100vh, calc(100vw * 9 / 16));
-      aspect-ratio: 16 / 9;
-      position: relative;
       overflow: hidden;
-      background: #f7f1e3;
-      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
     }
 
-    .bg-layer {
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background-position: center;
-      background-repeat: no-repeat;
-      background-size: 100% 100%;
-      background-color: #f7f1e3;
+    .phone-frame {
+      width: min(100vw, calc(100vh * 9 / 16));
+      height: min(100vh, calc(100vw * 16 / 9));
+      aspect-ratio: 9 / 16;
+      background: var(--bg-page);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-y: auto;
+      overflow-x: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      padding: 28px 20px 28px;
     }
 
-    .stage-frame.mode-home .bg-layer { background-image: var(--home-bg); background-color: #f7f1e3; }
-    .stage-frame.mode-guestbook .bg-layer { background-image: var(--guestbook-bg); background-color: #f7f1e3; }
-    .stage-frame.mode-luckydraw .bg-layer { background-image: var(--luckydraw-bg); background-color: #181622; }
-    .stage-frame.mode-admin .bg-layer { background: linear-gradient(135deg, #fbf7ee 0%, #f3ead6 52%, #e8dcc0 100%); }
-
-    #fxCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 60;
-      pointer-events: none;
+    @media (max-width: 520px) {
+      .phone-frame { width: 100vw; height: 100dvh; aspect-ratio: auto; box-shadow: none; }
     }
 
     .hidden { display: none !important; }
 
-    /* 상단 바 */
-    .topbar {
-      position: relative;
-      z-index: 25;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 22px;
-      background: rgba(255, 253, 248, 0.94);
-      border-bottom: 1px solid rgba(154, 107, 31, 0.25);
-    }
-
-    .topbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
-    button, input {
-      font-family: inherit;
-      border-radius: 12px;
-      border: 1px solid #d4c5a5;
-      font-size: 15px;
-    }
-
-    button {
-      padding: 10px 18px;
-      font-weight: 700;
-      cursor: pointer;
-      background: #fffdf8;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    button:hover:not(:disabled) { transform: translateY(-2px); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    button.primary {
-      background: var(--gold);
-      color: #ffffff;
-      -webkit-text-fill-color: #ffffff;
-      border-color: var(--gold);
-    }
-    button.dark {
-      background: #241d15;
-      color: #ffffff;
-      -webkit-text-fill-color: #ffffff;
-      border-color: #241d15;
-    }
-
-    /* 메인 화면: 담장(기와) 이미지에 닿지 않도록 단추 4개를 조금 더 위로 올림 */
-    .home-screen {
-      position: relative;
-      z-index: 10;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 0 clamp(170px, 21vw, 310px) clamp(150px, 24.5vh, 265px);
-    }
-
-    #newyearCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
-
-    /* 15초마다 우→좌로 달려가는 양(6배) + 살아있는 글자 "환영합니다."(3배, 테두리 없음) */
-    .welcome-runner {
-      position: absolute;
-      bottom: clamp(235px, 34vh, 360px);
-      left: 110%;
-      z-index: 12;
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      pointer-events: none;
-      opacity: 0;
-    }
-
-    .welcome-runner.is-running {
-      animation: welcomeRunRightToLeft 8.5s linear forwards;
-    }
-
-    @keyframes welcomeRunRightToLeft {
-      0% { left: 110%; opacity: 1; }
-      4% { opacity: 1; }
-      96% { opacity: 1; }
-      100% { left: -1650px; opacity: 0; }
-    }
-
-    /* 가로·세로 각각 기존 대비 6배 확대 */
-    .runner-sheep-gif {
-      width: clamp(468px, 49vw, 744px);
-      height: auto;
-      object-fit: contain;
-      display: block;
+    .header {
+      text-align: center;
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid rgba(154, 107, 31, 0.35);
       flex-shrink: 0;
     }
 
-    /* 타원형 글상자 제거, 기존 대비 가로·세로 3배 확대 */
-    .runner-text {
-      display: flex;
-      align-items: center;
-      gap: 0.08em;
-      font-size: clamp(72px, 8.4vw, 114px);
+    .event-title {
+      margin: 0 0 8px;
+      font-size: clamp(13px, 3.8vw, 17px);
+      font-weight: 700;
+      color: var(--gold-dark);
+      white-space: nowrap;
+      letter-spacing: -0.03em;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: clamp(32px, 9.5vw, 44px);
       font-weight: 900;
-      white-space: nowrap;
-      text-shadow: 0 4px 12px rgba(255, 255, 255, 0.9), 0 2px 6px rgba(0, 0, 0, 0.18);
+      color: var(--ink);
+      letter-spacing: 0.08em;
+      line-height: 1.15;
     }
 
-    /* 글자 하나하나가 살아있는 듯 통통 튀며 기울어지는 효과 */
-    .runner-char {
-      display: inline-block;
-      animation: liveCharDance 0.85s ease-in-out infinite;
-    }
-
-    @keyframes liveCharDance {
-      0%, 100% { transform: translateY(0) rotate(-6deg) scale(1); }
-      50% { transform: translateY(-22px) rotate(6deg) scale(1.08); }
-    }
-
-    .home-actions {
-      position: relative;
-      z-index: 4;
-      width: 100%;
-      display: flex;
-      flex-wrap: nowrap;
-      justify-content: center;
-      gap: clamp(8px, 1.1vw, 16px);
-    }
-
-    .home-actions button {
-      flex: 1 1 0;
-      min-width: 0;
-      padding: clamp(12px, 1.5vh, 18px) clamp(10px, 1.2vw, 18px);
-      font-size: clamp(15px, 1.55vw, 22px);
-      font-weight: 800;
-      border-radius: 15px;
-      border: 2.5px solid rgba(154, 107, 31, 0.85);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.26);
-      backdrop-filter: blur(4px);
-      white-space: nowrap;
-    }
-
-    .home-actions button:not(.primary):not(.dark) {
-      background: rgba(255, 253, 248, 0.95);
-    }
-
-    /* 방명록 화면 */
-    .screen-layer {
-      position: relative;
-      z-index: 10;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .guestbook-stage { position: relative; flex: 1; width: 100%; overflow: hidden; }
-
-    .guest-slide {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 88%;
-      max-width: 1240px;
-      min-height: 54%;
-      padding: clamp(36px, 4.5vw, 64px) clamp(38px, 5vw, 68px);
-      border-radius: 30px;
-      background: rgba(255, 253, 248, 0.97);
-      border: 3px solid rgba(154, 107, 31, 0.55);
-      box-shadow: 0 24px 64px rgba(36, 29, 21, 0.2);
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      transform: translate3d(140%, -50%, 0);
-      opacity: 0;
-      transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.15s ease;
-    }
-
-    .guest-slide.no-anim { transition: none !important; }
-    .guest-slide.is-center { transform: translate3d(-50%, -50%, 0); opacity: 1; }
-    .guest-slide.is-exit { transform: translate3d(-240%, -50%, 0); opacity: 0; }
-
-    .guest-school-meta { font-size: clamp(24px, 3vw, 42px); font-weight: 800; margin-bottom: 18px; }
-    .guest-message { font-size: clamp(38px, 5.4vw, 76px); line-height: 1.35; word-break: keep-all; white-space: pre-wrap; }
-
-    /* Lucky Draw 좌·우 대형 레이아웃 */
-    .draw-layout {
+    .card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 22px 18px;
+      box-shadow: 0 12px 30px rgba(84, 58, 16, 0.08);
       flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group { margin-bottom: 15px; }
+
+    label { display: block; font-size: 15px; font-weight: 800; margin-bottom: 6px; color: var(--ink); }
+    .req { color: #c2410c; margin-left: 2px; }
+
+    select, input[type="text"], textarea {
       width: 100%;
-      padding: 18px 24px 24px;
-      display: grid;
-      grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1.05fr);
-      gap: 20px;
-      align-items: stretch;
-      overflow: auto;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 16px;
+      font-family: inherit;
+      color: var(--ink);
+      background: #ffffff;
+      outline: none;
     }
 
-    .draw-card, .history-card, .admin-card {
-      padding: 28px 26px;
-      border-radius: 24px;
-      background: rgba(255, 253, 248, 0.96);
-      border: 2px solid rgba(218, 178, 92, 0.65);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    select:focus, input[type="text"]:focus, textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(154, 107, 31, 0.16);
     }
 
-    .draw-card { text-align: center; display: flex; flex-direction: column; justify-content: center; }
-    .draw-heading { margin: 0 0 20px; font-size: clamp(42px, 5.6vw, 72px); font-weight: 900; letter-spacing: -0.02em; }
+    textarea { min-height: 112px; resize: vertical; line-height: 1.45; }
+    .char-count { text-align: right; font-size: 12px; color: var(--muted); margin-top: 4px; }
 
-    .char-slots { display: flex; justify-content: center; gap: 22px; margin: 12px 0 30px; min-height: 170px; }
-    .char-slot {
-      width: clamp(120px, 14vw, 180px);
-      height: clamp(132px, 15.5vw, 198px);
-      border-radius: 24px;
-      display: grid;
-      place-items: center;
-      font-size: clamp(64px, 8vw, 106px);
-      font-weight: 900;
-      background: #fbf6ea;
-      border: 4px solid var(--gold);
-      transition: transform 0.28s ease, background 0.28s ease;
-    }
-
-    .char-slot.locked {
-      background: var(--gold);
-      color: #ffffff;
-      -webkit-text-fill-color: #ffffff;
-      border-color: #6b470e;
-      transform: scale(1.1);
-      box-shadow: 0 14px 30px rgba(154, 107, 31, 0.35);
-    }
-
-    .draw-controls, .draw-sub-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
-    .draw-sub-controls { margin-top: 16px; }
-    .draw-controls button { min-width: 165px; padding: 16px 24px; font-size: 22px; }
-    .draw-sub-controls button { padding: 13px 22px; font-size: 19px; }
-
-    .history-card { overflow: auto; }
-    .history-title { margin: 0 0 16px; font-size: clamp(26px, 2.8vw, 36px); font-weight: 900; border-bottom: 3px solid rgba(154, 107, 31, 0.35); padding-bottom: 10px; }
-    .history-list { margin: 0; padding-left: 28px; display: grid; gap: 14px; font-size: clamp(24px, 2.5vw, 34px); font-weight: 800; }
-
-    /* 관리자 페이지 */
-    .admin-wrap { flex: 1; padding: 24px 32px; display: grid; gap: 20px; overflow: auto; }
-    .admin-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 12px; }
-    .admin-row input[type="number"] { width: 96px; padding: 9px 10px; text-align: center; font-weight: 700; background: #ffffff; }
-    .admin-row input[type="text"] { flex: 1; min-width: 220px; padding: 9px 12px; background: #ffffff; }
-
-    /* 한가운데 대형 동명이인 학교 팝업 */
-    .school-popup-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 45;
-      background: rgba(0, 0, 0, 0.56);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-
-    .school-popup-card {
-      width: min(92vw, 1060px);
-      padding: 44px 38px;
-      border-radius: 30px;
-      background: #fbf6ea;
-      border: 4px solid var(--gold);
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.48);
+    .error-msg {
+      color: #b91c1c;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 4px 0 10px;
+      min-height: 18px;
       text-align: center;
-      animation: popupScale 0.22s ease-out;
+      word-break: break-word;
     }
 
-    .school-blocks { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin-bottom: 30px; }
-    .school-block { padding: 26px 38px; border-radius: 20px; background: #ffffff; border: 3px solid var(--gold); font-size: clamp(28px, 3.6vw, 46px); font-weight: 900; }
-    .school-block.active-cursor { background: #241d15; color: #ffffff; -webkit-text-fill-color: #ffffff; transform: scale(1.1); }
-    .school-block.winner { background: var(--gold); color: #ffffff; -webkit-text-fill-color: #ffffff; transform: scale(1.16); }
-    .school-popup-card button { min-width: 190px; padding: 18px 34px; font-size: 24px; }
+    .btn-row { display: flex; gap: 10px; margin-top: auto; padding-top: 12px; }
 
-    /* 대형 축하 팝업 */
-    .popup-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 55;
-      background: rgba(0, 0, 0, 0.66);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
+    button {
+      flex: 1;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 16px;
+      font-size: 17px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
     }
 
-    .popup-card {
-      width: min(92vw, 960px);
-      padding: 64px 48px;
-      border-radius: 34px;
-      background: #fffdf8;
-      border: 5px solid var(--gold);
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
-      text-align: center;
-      animation: popupScale 0.28s ease-out;
-    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--gold); color: #ffffff; box-shadow: 0 8px 18px rgba(154, 107, 31, 0.28); }
+    .btn-secondary { background: #efe7d5; color: var(--ink); border: 1.5px solid var(--border); }
 
-    @keyframes popupScale {
-      from { transform: scale(0.84); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
+    .confirm-guide { margin: 0 0 16px; font-size: 15px; font-weight: 700; color: var(--gold-dark); text-align: center; }
+    .info-list { margin: 0; display: grid; gap: 12px; }
+    .info-item { background: #ffffff; border: 1px solid #e5d8bc; border-radius: 12px; padding: 12px 14px; }
+    .info-item dt { font-size: 12px; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
+    .info-item dd { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink); white-space: pre-wrap; word-break: keep-all; line-height: 1.4; }
 
-    .popup-label { font-size: clamp(26px, 3vw, 38px); font-weight: 900; margin-bottom: 18px; }
-    .popup-winner { font-size: clamp(44px, 6.5vw, 84px); font-weight: 900; line-height: 1.28; margin-bottom: 40px; word-break: keep-all; }
-    .popup-card button { min-width: 210px; padding: 18px 36px; font-size: 24px; }
+    .complete-card { justify-content: center; align-items: center; text-align: center; gap: 16px; }
+    .check-badge {
+      width: 72px; height: 72px; border-radius: 50%; background: var(--gold); color: #ffffff;
+      display: grid; place-items: center; font-size: 36px; font-weight: 900;
+      box-shadow: 0 10px 24px rgba(154, 107, 31, 0.3);
+    }
+    .complete-title { margin: 0; font-size: 26px; font-weight: 900; color: var(--ink); }
+    .complete-sub { margin: 0; font-size: 15px; color: var(--muted); line-height: 1.5; }
   </style>
 </head>
 <body>
-  <div class="viewport-shell">
-    <div id="stageFrame" class="stage-frame mode-home">
-      <div class="bg-layer" aria-hidden="true"></div>
-      <canvas id="fxCanvas"></canvas>
+  <main class="phone-frame">
+    <header class="header">
+      <p class="event-title">2026 하반기 경북초등여교장협의회 연수</p>
+      <h1 class="page-title">등록부</h1>
+    </header>
 
-      <!-- 1. 메인화면 -->
-      <section id="homeScreen" class="home-screen">
-        <canvas id="newyearCanvas"></canvas>
+    <section id="formScreen" class="card">
+      <div class="form-group">
+        <label for="regionInput">지역<span class="req">*</span></label>
+        <select id="regionInput" required>
+          <option value="">지역을 선택하세요</option>
+          <option value="포항">포항</option>
+          <option value="경주">경주</option>
+          <option value="김천">김천</option>
+          <option value="안동">안동</option>
+          <option value="구미">구미</option>
+          <option value="영주">영주</option>
+          <option value="영천">영천</option>
+          <option value="상주">상주</option>
+          <option value="문경">문경</option>
+          <option value="경산">경산</option>
+          <option value="의성">의성</option>
+          <option value="청송">청송</option>
+          <option value="영양">영양</option>
+          <option value="영덕">영덕</option>
+          <option value="청도">청도</option>
+          <option value="고령">고령</option>
+          <option value="성주">성주</option>
+          <option value="칠곡">칠곡</option>
+          <option value="예천">예천</option>
+          <option value="봉화">봉화</option>
+          <option value="울진">울진</option>
+          <option value="울릉">울릉</option>
+        </select>
+      </div>
 
-        <!-- 15초마다 우→좌로 달려가는 양(6배) + 살아있는 개별 글자 "환영합니다."(3배) -->
-        <div id="welcomeRunner" class="welcome-runner" aria-hidden="true">
-          <img id="runnerSheepGif" class="runner-sheep-gif" src="./running_sheep.gif" alt="달려가는 양" />
-          <div id="runnerText" class="runner-text"></div>
-        </div>
+      <div class="form-group">
+        <label for="schoolInput">소속 기관<span class="req">*</span></label>
+        <input id="schoolInput" type="text" placeholder="예: 김천다수초등학교" autocomplete="organization" />
+      </div>
 
-        <!-- 담장 이미지와 닿지 않게 올린 4개 기능 단추 -->
-        <div class="home-actions">
-          <button id="btnGoGuestbook" class="primary" type="button">방명록보기</button>
-          <button id="btnGoLuckydraw" class="dark" type="button">Lucky Draw</button>
-          <button id="btnGoAdminFromHome" type="button">관리자 모드</button>
-          <button id="btnFullscreenHome" type="button">전체 화면</button>
-        </div>
-      </section>
+      <div class="form-group">
+        <label for="roleInput">직<span class="req">*</span></label>
+        <input id="roleInput" type="text" placeholder="예: 교장" />
+      </div>
 
-      <!-- 2. 방명록보기 화면 -->
-      <section id="guestbookScreen" class="screen-layer hidden">
-        <header class="topbar">
-          <div class="topbar-group"><button class="btn-home" type="button">메인화면</button></div>
-          <div class="topbar-group">
-            <button id="btnGuestBgm" class="primary" type="button">방명록 BGM 켜기</button>
-            <button id="btnGoLuckydrawFromGuest" class="dark" type="button">Lucky Draw</button>
-            <button id="btnGoAdminFromGuest" type="button">관리자 모드</button>
-            <button class="btn-fullscreen" type="button">전체 화면</button>
-          </div>
-        </header>
+      <div class="form-group">
+        <label for="nameInput">성명<span class="req">*</span></label>
+        <input id="nameInput" type="text" placeholder="예: 홍길동" autocomplete="name" />
+      </div>
 
-        <main class="guestbook-stage">
-          <article id="guestSlide" class="guest-slide no-anim">
-            <div id="guestSchoolMeta" class="guest-school-meta"></div>
-            <div id="guestMessage" class="guest-message"></div>
-          </article>
-        </main>
-      </section>
+      <div class="form-group">
+        <label for="messageInput">남길 글<span class="req">*</span></label>
+        <textarea id="messageInput" maxlength="200" placeholder="방명록에 남길 따뜻한 한마디를 작성해 주세요."></textarea>
+        <div id="charCount" class="char-count">0 / 200자</div>
+      </div>
 
-      <!-- 3. Lucky Draw 화면 -->
-      <section id="luckydrawScreen" class="screen-layer hidden">
-        <header class="topbar">
-          <div class="topbar-group"><button class="btn-home" type="button">메인화면</button></div>
-          <div class="topbar-group">
-            <button id="btnSoundToggle" class="primary" type="button">효과음 켜짐</button>
-            <button id="btnGoGuestFromDraw" type="button">방명록보기</button>
-            <button id="btnGoAdminFromDraw" type="button">관리자 모드</button>
-            <button class="btn-fullscreen" type="button">전체 화면</button>
-          </div>
-        </header>
+      <div id="errorMsg" class="error-msg"></div>
 
-        <main class="draw-layout">
-          <section class="draw-card">
-            <h1 class="draw-heading">Lucky Draw!</h1>
-            <div id="charSlots" class="char-slots"></div>
-            <div class="draw-controls">
-              <button id="btnStartDraw" class="primary" type="button">시작</button>
-              <button id="btnStopDraw" class="dark" type="button" disabled>멈춤</button>
-              <button id="btnResetDraw" type="button">초기화</button>
-            </div>
-            <div class="draw-sub-controls">
-              <button id="btnModeChar" class="primary" type="button">한 글자씩 뽑기</button>
-              <button id="btnModeAll" type="button">한꺼번에 뽑기</button>
-            </div>
-          </section>
+      <div class="btn-row">
+        <button id="btnRegister" type="button" class="btn-primary">등록하기</button>
+      </div>
+    </section>
 
-          <aside class="history-card">
-            <h2 class="history-title">당첨자 명단</h2>
-            <ol id="winnerHistory" class="history-list"></ol>
-          </aside>
-        </main>
-      </section>
+    <section id="confirmScreen" class="card hidden">
+      <p class="confirm-guide">입력하신 정보를 확인해 주세요.</p>
+      <dl class="info-list">
+        <div class="info-item"><dt>지역</dt><dd id="confirmRegion"></dd></div>
+        <div class="info-item"><dt>소속 기관</dt><dd id="confirmSchool"></dd></div>
+        <div class="info-item"><dt>직</dt><dd id="confirmRole"></dd></div>
+        <div class="info-item"><dt>성명</dt><dd id="confirmName"></dd></div>
+        <div class="info-item"><dt>남길 글</dt><dd id="confirmMessage"></dd></div>
+      </dl>
 
-      <!-- 4. 관리자 모드 페이지 -->
-      <section id="adminScreen" class="screen-layer hidden">
-        <header class="topbar">
-          <div class="topbar-group">
-            <button class="btn-home" type="button">메인화면</button>
-            <strong>관리자 모드</strong>
-          </div>
-          <div class="topbar-group">
-            <button id="btnGoGuestFromAdmin" type="button">방명록보기</button>
-            <button id="btnGoDrawFromAdmin" class="dark" type="button">Lucky Draw</button>
-            <button class="btn-fullscreen" type="button">전체 화면</button>
-          </div>
-        </header>
+      <div id="confirmErrorMsg" class="error-msg"></div>
 
-        <main class="admin-wrap">
-          <section class="admin-card">
-            <h2 class="history-title">화면 · 방명록 설정</h2>
-            <div class="admin-row">
-              <label for="homeBgInput"><strong>처음 화면 배경 경로:</strong></label>
-              <input id="homeBgInput" type="text" value="./bg_home.png" />
-            </div>
-            <div class="admin-row">
-              <label for="sheepGifInput"><strong>달려가는 양 GIF 경로:</strong></label>
-              <input id="sheepGifInput" type="text" value="./running_sheep.gif" />
-            </div>
-            <div class="admin-row">
-              <label for="holdSecondsInput"><strong>가운데 머무름 시간(초):</strong></label>
-              <input id="holdSecondsInput" type="number" min="1" max="60" step="0.5" value="3.5" />
-              <button id="btnTogglePlay" class="primary" type="button">일시정지</button>
-              <button id="btnNextGuest" type="button">다음 글</button>
-            </div>
-            <div class="admin-row">
-              <label for="guestBgInput"><strong>방명록 배경 경로:</strong></label>
-              <input id="guestBgInput" type="text" value="./bg_guestbook.png" />
-              <button id="btnApplyAdminSettings" class="primary" type="button">설정 저장</button>
-            </div>
-          </section>
+      <div class="btn-row">
+        <button id="btnEdit" type="button" class="btn-secondary">수정</button>
+        <button id="btnSubmit" type="button" class="btn-primary">제출</button>
+      </div>
+    </section>
 
-          <section class="admin-card">
-            <h2 class="history-title">참가자 명단 다운로드</h2>
-            <div class="admin-row">
-              <button id="btnDownloadCsv" class="primary" type="button">참가자 명단 CSV 다운로드</button>
-              <button id="btnDownloadJson" class="dark" type="button">참가자 명단 JSON 다운로드</button>
-            </div>
-          </section>
-        </main>
-      </section>
-    </div>
-  </div>
-
-  <!-- 한가운데 대형 동명이인 학교 팝업 -->
-  <div id="schoolPopup" class="school-popup-overlay hidden" role="dialog" aria-modal="true">
-    <div class="school-popup-card">
-      <div id="schoolBlocks" class="school-blocks"></div>
-      <button id="btnStopSchool" class="primary" type="button">멈춤</button>
-    </div>
-  </div>
-
-  <!-- 대형 축하 팝업 -->
-  <div id="winnerPopup" class="popup-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="popup-card">
-      <div class="popup-label">축하합니다!</div>
-      <div id="popupWinnerText" class="popup-winner"></div>
-      <button id="btnClosePopup" class="primary" type="button">확인</button>
-    </div>
-  </div>
-
-  <audio id="guestBgmAudio" src="./guestbook_bgm.mp3" loop preload="auto"></audio>
+    <section id="completeScreen" class="card complete-card hidden">
+      <div class="check-badge" aria-hidden="true">✓</div>
+      <h2 class="complete-title">등록완료되었습니다.</h2>
+      <p class="complete-sub">소중한 참석 등록과 방명록 작성에<br />진심으로 감사드립니다.</p>
+    </section>
+  </main>
 
   <script>
-    const PARTICIPANTS = [
-      { id: 1, region: '김천', school: '김천다수초', name: '정미경', message: '새해 복 많이 받으시고 연수에서 귀한 통찰 나누길 바랍니다.' },
-      { id: 2, region: '안동', school: '안동송현초', name: '김서연', message: '2027년에도 교장선생님들의 따뜻한 리더십을 응원합니다.' },
-      { id: 3, region: '포항', school: '포항대흥초', name: '김서연', message: '경북초등여교장 협의회 연수 준비에 깊이 감사드립니다.' },
-      { id: 4, region: '구미', school: '구미도량초', name: '김서연', message: '함께 웃고 배우는 뜻깊은 신년 연수가 되길 소망합니다.' },
-      { id: 5, region: '경주', school: '경주황성초', name: '박지은', message: '새로운 출발선에서 우리 아이들의 미래를 함께 그립니다.' },
-      { id: 6, region: '영주', school: '영주남산초', name: '최민정', message: '소중한 인연과 지혜가 가득한 2027년이 되기를 기원합니다.' },
-      { id: 7, region: '영천', school: '영천중앙초', name: '정수진', message: '연수의 설렘이 학교 현장의 큰 힘으로 이어지길 바랍니다.' },
-      { id: 8, region: '상주', school: '상주중앙초', name: '한미영', message: '건강과 평안이 함께하는 복된 새해 맞이하시길 응원합니다.' },
-      { id: 9, region: '문경', school: '문경모전초', name: '오은경', message: '서로의 경험이 빛나는 협의회 자리에 함께해 행복합니다.' },
-      { id: 10, region: '칠곡', school: '칠곡왜관초', name: '윤선희', message: '2027년 첫 연수, 멋진 추억과 행운이 가득하길 바랍니다.' }
-    ];
+    const SUPABASE_URL = 'https://gokcbncxuxiobexubhgj.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_PnllHDJ8BTPFA7zNIrRaEw_SiAbdHmO';
+    const TABLE_NAME = 'event_participants_2027';
 
-    // 파란색 레이어가 있는 DasuFont01은 제외 (6종 랜덤)
-    const FONT_FAMILIES = [
-      'DasuFont02', 'DasuFont03', 'DasuFont04',
-      'DasuFont05', 'DasuFont06', 'DasuFont07'
-    ];
+    const formScreen = document.getElementById('formScreen');
+    const confirmScreen = document.getElementById('confirmScreen');
+    const completeScreen = document.getElementById('completeScreen');
 
-    const stageFrame = document.getElementById('stageFrame');
+    const regionInput = document.getElementById('regionInput');
+    const schoolInput = document.getElementById('schoolInput');
+    const roleInput = document.getElementById('roleInput');
+    const nameInput = document.getElementById('nameInput');
+    const messageInput = document.getElementById('messageInput');
+    const charCount = document.getElementById('charCount');
+    const errorMsg = document.getElementById('errorMsg');
+    const confirmErrorMsg = document.getElementById('confirmErrorMsg');
+    const btnSubmit = document.getElementById('btnSubmit');
 
-    const fsButtons = [
-      document.getElementById('btnFullscreenHome'),
-      ...document.querySelectorAll('.btn-fullscreen')
-    ];
+    const confirmRegion = document.getElementById('confirmRegion');
+    const confirmSchool = document.getElementById('confirmSchool');
+    const confirmRole = document.getElementById('confirmRole');
+    const confirmName = document.getElementById('confirmName');
+    const confirmMessage = document.getElementById('confirmMessage');
 
-    function syncFullscreenButtons() {
-      const isFs = Boolean(document.fullscreenElement);
-      fsButtons.forEach((btn) => { if (btn) btn.textContent = isFs ? '전체 화면 종료' : '전체 화면'; });
-    }
+    let pendingPayload = null;
 
-    async function toggleFullscreen() {
-      try {
-        if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
-        else await document.exitFullscreen();
-      } catch (_) {}
-    }
-
-    fsButtons.forEach((btn) => btn?.addEventListener('click', toggleFullscreen));
-    document.addEventListener('fullscreenchange', syncFullscreenButtons);
-
-    const nyCanvas = document.getElementById('newyearCanvas');
-    const nyCtx = nyCanvas.getContext('2d');
-    const fxCanvas = document.getElementById('fxCanvas');
-    const fxCtx = fxCanvas.getContext('2d');
-
-    function resizeStageCanvases() {
-      const rect = stageFrame.getBoundingClientRect();
-      nyCanvas.width = Math.max(1, Math.floor(rect.width));
-      nyCanvas.height = Math.max(1, Math.floor(rect.height));
-      fxCanvas.width = Math.max(1, Math.floor(rect.width));
-      fxCanvas.height = Math.max(1, Math.floor(rect.height));
-    }
-    resizeStageCanvases();
-    window.addEventListener('resize', resizeStageCanvases);
-
-    // 다양한 색깔 + 약 2배 크기 + 위로 갈수록 희미해지는 상승 원형 파티클
-    const bubbleColors = ['#e65100', '#fbc02d', '#2e7d32', '#0288d1', '#ab47bc', '#ec407a', '#ff7043', '#26a69a'];
-    const lanterns = Array.from({ length: 22 }, (_, i) => ({
-      x: Math.random(),
-      y: Math.random(),
-      r: 10 + (i % 5) * 4.5,
-      speed: 0.00045 + Math.random() * 0.00055,
-      sway: Math.random() * Math.PI * 2,
-      color: bubbleColors[i % bubbleColors.length]
-    }));
-
-    function drawNewyearLoop() {
-      nyCtx.clearRect(0, 0, nyCanvas.width, nyCanvas.height);
-      lanterns.forEach((p) => {
-        p.y -= p.speed;
-        p.sway += 0.015;
-        if (p.y < -0.1) { p.y = 1.08; p.x = Math.random(); }
-        const drawX = p.x * nyCanvas.width + Math.sin(p.sway) * 24;
-        const drawY = p.y * nyCanvas.height;
-        const fade = Math.max(0, Math.min(1, p.y * 1.15)) * 0.65;
-        nyCtx.save();
-        nyCtx.globalAlpha = fade;
-        nyCtx.fillStyle = p.color;
-        nyCtx.beginPath();
-        nyCtx.arc(drawX, drawY, p.r, 0, Math.PI * 2);
-        nyCtx.fill();
-        nyCtx.restore();
-      });
-      requestAnimationFrame(drawNewyearLoop);
-    }
-    drawNewyearLoop();
-
-    // 15초마다 우→좌로 GIF 양(6배)이 뛰어가고 살아있는 글자 "환영합니다."(3배, 랜덤 폰트)가 따라감
-    const welcomeRunner = document.getElementById('welcomeRunner');
-    const runnerSheepGif = document.getElementById('runnerSheepGif');
-    const runnerText = document.getElementById('runnerText');
-
-    function renderLiveWelcomeChars(text) {
-      runnerText.innerHTML = '';
-      [...text].forEach((ch, idx) => {
-        const span = document.createElement('span');
-        span.className = 'runner-char';
-        span.textContent = ch;
-        span.style.animationDelay = `${idx * 0.12}s`;
-        runnerText.appendChild(span);
-      });
-    }
-
-    function triggerWelcomeRunner() {
-      if (homeScreen.classList.contains('hidden')) return;
-      const randomFont = FONT_FAMILIES[Math.floor(Math.random() * FONT_FAMILIES.length)];
-      runnerText.style.fontFamily = `'${randomFont}', sans-serif`;
-      renderLiveWelcomeChars('환영합니다.');
-      welcomeRunner.classList.remove('is-running');
-      void welcomeRunner.offsetWidth;
-      welcomeRunner.classList.add('is-running');
-    }
-
-    setTimeout(triggerWelcomeRunner, 2000);
-    setInterval(triggerWelcomeRunner, 15000);
-
-    let fireworks = [];
-    function launchFireworks() {
-      const palette = ['#d97706', '#eab308', '#dc2626', '#16a34a', '#0f172a'];
-      for (let burst = 0; burst < 4; burst += 1) {
-        const cx = fxCanvas.width * (0.2 + Math.random() * 0.6);
-        const cy = fxCanvas.height * (0.2 + Math.random() * 0.4);
-        for (let i = 0; i < 36; i += 1) {
-          const angle = (Math.PI * 2 * i) / 36;
-          const speed = 2.5 + Math.random() * 5.5;
-          fireworks.push({
-            x: cx, y: cy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-            life: 1, decay: 0.015 + Math.random() * 0.015,
-            color: palette[Math.floor(Math.random() * palette.length)], size: 5 + Math.random() * 4
-          });
-        }
-      }
-    }
-
-    function drawFxLoop() {
-      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
-      fireworks = fireworks.filter((pt) => pt.life > 0);
-      fireworks.forEach((pt) => {
-        pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.12; pt.life -= pt.decay;
-        fxCtx.save(); fxCtx.globalAlpha = Math.max(0, pt.life); fxCtx.fillStyle = pt.color;
-        fxCtx.fillRect(pt.x, pt.y, pt.size, pt.size); fxCtx.restore();
-      });
-      requestAnimationFrame(drawFxLoop);
-    }
-    drawFxLoop();
-
-    const homeScreen = document.getElementById('homeScreen');
-    const guestbookScreen = document.getElementById('guestbookScreen');
-    const luckydrawScreen = document.getElementById('luckydrawScreen');
-    const adminScreen = document.getElementById('adminScreen');
-    const guestBgmAudio = document.getElementById('guestBgmAudio');
-    const btnGuestBgm = document.getElementById('btnGuestBgm');
-    const btnSoundToggle = document.getElementById('btnSoundToggle');
-
-    let soundEnabled = true, audioCtx = null;
-
-    function getAudioCtx() {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return null;
-      if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      return audioCtx;
-    }
-
-    function playTone(freq = 660, duration = 0.06, type = 'square', vol = 0.05) {
-      if (!soundEnabled) return;
-      const ctx = getAudioCtx(); if (!ctx) return;
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator(); const gain = ctx.createGain();
-      osc.type = type; osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(vol, now); gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-      osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + duration + 0.01);
-    }
-
-    function playApplauseAndFanfare() {
-      if (!soundEnabled) return;
-      const ctx = getAudioCtx(); if (!ctx) return;
-      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-        setTimeout(() => playTone(freq, 0.2, 'triangle', 0.09), i * 95);
-      });
-      for (let i = 0; i < 16; i += 1) {
-        setTimeout(() => {
-          const bufferSize = Math.floor(ctx.sampleRate * 0.09);
-          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-          const data = buffer.getChannelData(0);
-          for (let j = 0; j < bufferSize; j += 1) data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (bufferSize * 0.35));
-          const src = ctx.createBufferSource(); const filter = ctx.createBiquadFilter(); const gain = ctx.createGain();
-          filter.type = 'bandpass'; filter.frequency.value = 1400 + Math.random() * 600;
-          gain.gain.value = 0.14 + Math.random() * 0.08;
-          src.buffer = buffer; src.connect(filter); filter.connect(gain); gain.connect(ctx.destination); src.start();
-        }, i * 75 + Math.random() * 25);
-      }
-    }
-
-    function stopGuestBgm() { guestBgmAudio.pause(); btnGuestBgm.textContent = '방명록 BGM 켜기'; }
-
-    function switchMode(mode) {
-      stageFrame.classList.remove('mode-home', 'mode-guestbook', 'mode-luckydraw', 'mode-admin');
-      homeScreen.classList.add('hidden'); guestbookScreen.classList.add('hidden');
-      luckydrawScreen.classList.add('hidden'); adminScreen.classList.add('hidden');
-
-      if (mode === 'home') { stopGuestBgm(); stopGuestLoop(); stageFrame.classList.add('mode-home'); homeScreen.classList.remove('hidden'); }
-      else if (mode === 'guestbook') { stageFrame.classList.add('mode-guestbook'); guestbookScreen.classList.remove('hidden'); startGuestLoop(); }
-      else if (mode === 'luckydraw') { stopGuestBgm(); stopGuestLoop(); stageFrame.classList.add('mode-luckydraw'); luckydrawScreen.classList.remove('hidden'); playTone(880, 0.12, 'square', 0.05); }
-      else { stopGuestBgm(); stopGuestLoop(); stageFrame.classList.add('mode-admin'); adminScreen.classList.remove('hidden'); }
-      resizeStageCanvases();
-    }
-
-    document.getElementById('btnGoGuestbook').addEventListener('click', () => switchMode('guestbook'));
-    document.getElementById('btnGoLuckydraw').addEventListener('click', () => switchMode('luckydraw'));
-    document.getElementById('btnGoAdminFromHome').addEventListener('click', () => switchMode('admin'));
-    document.getElementById('btnGoLuckydrawFromGuest').addEventListener('click', () => switchMode('luckydraw'));
-    document.getElementById('btnGoAdminFromGuest').addEventListener('click', () => switchMode('admin'));
-    document.getElementById('btnGoGuestFromDraw').addEventListener('click', () => switchMode('guestbook'));
-    document.getElementById('btnGoAdminFromDraw').addEventListener('click', () => switchMode('admin'));
-    document.getElementById('btnGoGuestFromAdmin').addEventListener('click', () => switchMode('guestbook'));
-    document.getElementById('btnGoDrawFromAdmin').addEventListener('click', () => switchMode('luckydraw'));
-    document.querySelectorAll('.btn-home').forEach((btn) => btn.addEventListener('click', () => switchMode('home')));
-
-    btnGuestBgm.addEventListener('click', async () => {
-      if (guestBgmAudio.paused) { try { await guestBgmAudio.play(); btnGuestBgm.textContent = '방명록 BGM 끄기'; } catch (_) {} }
-      else stopGuestBgm();
+    messageInput.addEventListener('input', () => {
+      charCount.textContent = `${messageInput.value.length} / 200자`;
     });
 
-    btnSoundToggle.addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      btnSoundToggle.textContent = soundEnabled ? '효과음 켜짐' : '효과음 꺼짐';
-    });
-
-    const guestSlide = document.getElementById('guestSlide');
-    const guestSchoolMeta = document.getElementById('guestSchoolMeta');
-    const guestMessage = document.getElementById('guestMessage');
-    const holdSecondsInput = document.getElementById('holdSecondsInput');
-    const homeBgInput = document.getElementById('homeBgInput');
-    const sheepGifInput = document.getElementById('sheepGifInput');
-    const guestBgInput = document.getElementById('guestBgInput');
-    const btnTogglePlay = document.getElementById('btnTogglePlay');
-
-    let guestIndex = 0, holdTimer = null, exitTimer = null, guestPlaying = true;
-    const EXIT_TRANSITION_MS = 1150;
-
-    function clearGuestTimers() { clearTimeout(holdTimer); clearTimeout(exitTimer); }
-    function getHoldMs() { const sec = parseFloat(holdSecondsInput.value); return (Number.isFinite(sec) && sec >= 0.5 ? sec : 3.5) * 1000; }
-
-    function playCurrentGuest() {
-      clearGuestTimers();
-      const item = PARTICIPANTS[guestIndex % PARTICIPANTS.length];
-      const randomFont = FONT_FAMILIES[Math.floor(Math.random() * FONT_FAMILIES.length)];
-
-      guestSchoolMeta.textContent = `${item.region}, ${item.school}, ${item.name}`;
-      guestMessage.textContent = item.message;
-      guestMessage.style.fontFamily = `'${randomFont}', sans-serif`;
-
-      guestSlide.classList.add('no-anim'); guestSlide.classList.remove('is-center', 'is-exit');
-      void guestSlide.offsetWidth;
-      requestAnimationFrame(() => {
-        guestSlide.classList.remove('no-anim');
-        requestAnimationFrame(() => guestSlide.classList.add('is-center'));
-      });
-
-      if (guestPlaying) {
-        holdTimer = setTimeout(() => {
-          guestSlide.classList.remove('is-center'); guestSlide.classList.add('is-exit');
-          exitTimer = setTimeout(() => { guestIndex = (guestIndex + 1) % PARTICIPANTS.length; playCurrentGuest(); }, EXIT_TRANSITION_MS);
-        }, getHoldMs());
-      }
-    }
-
-    function startGuestLoop() { guestPlaying = true; btnTogglePlay.textContent = '일시정지'; playCurrentGuest(); }
-    function stopGuestLoop() { guestPlaying = false; clearGuestTimers(); }
-
-    document.getElementById('btnApplyAdminSettings').addEventListener('click', () => {
-      const homeBgPath = (homeBgInput.value || './bg_home.png').trim();
-      const sheepGifPath = (sheepGifInput.value || './running_sheep.gif').trim();
-      const guestBgPath = (guestBgInput.value || './bg_guestbook.png').trim();
-      document.documentElement.style.setProperty('--home-bg', `url("${homeBgPath}")`);
-      document.documentElement.style.setProperty('--guestbook-bg', `url("${guestBgPath}")`);
-      runnerSheepGif.src = sheepGifPath;
-      playTone(740, 0.08, 'sine', 0.05);
-      switchMode('home');
-    });
-
-    btnTogglePlay.addEventListener('click', () => {
-      if (guestPlaying) { stopGuestLoop(); btnTogglePlay.textContent = '재생'; } else startGuestLoop();
-    });
-
-    document.getElementById('btnNextGuest').addEventListener('click', () => {
-      guestIndex = (guestIndex + 1) % PARTICIPANTS.length; switchMode('guestbook');
-    });
-
-    function downloadFile(filename, content, mime) {
-      const blob = new Blob([content], { type: mime });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
-    }
-
-    document.getElementById('btnDownloadCsv').addEventListener('click', () => {
-      const header = 'id,region,school,name,message\n';
-      const rows = PARTICIPANTS.map((p) => [p.id, p.region, p.school, p.name, `"${p.message.replace(/"/g, '""')}"`].join(',')).join('\n');
-      downloadFile('participants_2027.csv', '\uFEFF' + header + rows, 'text/csv;charset=utf-8;');
-    });
-
-    document.getElementById('btnDownloadJson').addEventListener('click', () => {
-      downloadFile('participants_2027.json', JSON.stringify(PARTICIPANTS, null, 2), 'application/json');
-    });
-
-    const charSlots = document.getElementById('charSlots');
-    const btnStartDraw = document.getElementById('btnStartDraw');
-    const btnStopDraw = document.getElementById('btnStopDraw');
-    const btnModeChar = document.getElementById('btnModeChar');
-    const btnModeAll = document.getElementById('btnModeAll');
-    const schoolPopup = document.getElementById('schoolPopup');
-    const schoolBlocks = document.getElementById('schoolBlocks');
-    const btnStopSchool = document.getElementById('btnStopSchool');
-    const winnerHistory = document.getElementById('winnerHistory');
-    const winnerPopup = document.getElementById('winnerPopup');
-    const popupWinnerText = document.getElementById('popupWinnerText');
-    const btnClosePopup = document.getElementById('btnClosePopup');
-
-    const drawnIds = new Set();
-    let drawMode = 'char', nameSpinTimer = null, lockedCharCount = 0;
-    let currentTargetPerson = null, isDrawingName = false, slotEls = [];
-    let schoolTimer = null, schoolCursor = 0, schoolCandidates = [], schoolStopping = false;
-    const pool = '김박이최정한오윤서현진민수미경희연주';
-
-    function getRemainingParticipants() { return PARTICIPANTS.filter((p) => !drawnIds.has(p.id)); }
-    function buildSlots(count) {
-      charSlots.innerHTML = ''; slotEls = [];
-      for (let i = 0; i < count; i += 1) {
-        const div = document.createElement('div'); div.className = 'char-slot';
-        charSlots.appendChild(div); slotEls.push(div);
-      }
-    }
-    buildSlots(3);
-
-    function setDrawMode(mode) {
-      drawMode = mode;
-      btnModeChar.classList.toggle('primary', mode === 'char');
-      btnModeAll.classList.toggle('primary', mode === 'all');
-    }
-    btnModeChar.addEventListener('click', () => setDrawMode('char'));
-    btnModeAll.addEventListener('click', () => setDrawMode('all'));
-
-    function openWinnerPopup(person) {
-      drawnIds.add(person.id); schoolPopup.classList.add('hidden');
-      const li = document.createElement('li'); li.textContent = `${person.region}, ${person.school}, ${person.name}`;
-      winnerHistory.appendChild(li);
-      popupWinnerText.textContent = `${person.region}, ${person.school}, ${person.name}`;
-      winnerPopup.classList.remove('hidden');
-      launchFireworks(); playApplauseAndFanfare();
-    }
-
-    btnClosePopup.addEventListener('click', () => winnerPopup.classList.add('hidden'));
-
-    function openSchoolBlocks(name) {
-      schoolCandidates = getRemainingParticipants().filter((p) => p.name === name);
-      if (schoolCandidates.length <= 1) { openWinnerPopup(schoolCandidates[0]); return; }
-      schoolPopup.classList.remove('hidden'); btnStopSchool.disabled = false;
-      schoolBlocks.innerHTML = ''; schoolCursor = 0; schoolStopping = false;
-
-      schoolCandidates.forEach((cand) => {
-        const block = document.createElement('div'); block.className = 'school-block';
-        block.textContent = `${cand.region} · ${cand.school}`; schoolBlocks.appendChild(block);
-      });
-
-      let interval = 85;
-      const tick = () => {
-        const blocks = schoolBlocks.querySelectorAll('.school-block');
-        blocks.forEach((b, i) => b.classList.toggle('active-cursor', i === schoolCursor));
-        playTone(540 + schoolCursor * 130, 0.05, 'square', 0.045);
-        if (schoolStopping) {
-          interval = Math.round(interval * 1.25 + 40);
-          if (interval >= 540) {
-            const chosen = schoolCandidates[schoolCursor];
-            blocks.forEach((b, i) => { b.classList.remove('active-cursor'); b.classList.toggle('winner', i === schoolCursor); });
-            setTimeout(() => openWinnerPopup(chosen), 420); return;
-          }
-        }
-        schoolCursor = (schoolCursor + 1) % schoolCandidates.length;
-        schoolTimer = setTimeout(tick, interval);
+    document.getElementById('btnRegister').addEventListener('click', () => {
+      const payload = {
+        region: regionInput.value.trim(),
+        school: schoolInput.value.trim(),
+        role: roleInput.value.trim(),
+        name: nameInput.value.trim(),
+        message: messageInput.value.trim()
       };
-      tick();
-    }
 
-    btnStartDraw.addEventListener('click', () => {
-      const remaining = getRemainingParticipants();
-      if (remaining.length === 0) {
-        popupWinnerText.textContent = '모든 대상자 추첨이 완료되었습니다.';
-        winnerPopup.classList.remove('hidden'); return;
+      if (!payload.region || !payload.school || !payload.role || !payload.name || !payload.message) {
+        errorMsg.textContent = '모든 항목을 입력해 주세요.';
+        return;
       }
-      clearInterval(nameSpinTimer); clearTimeout(schoolTimer); schoolPopup.classList.add('hidden');
-      currentTargetPerson = remaining[Math.floor(Math.random() * remaining.length)];
-      buildSlots([...currentTargetPerson.name].length);
-      lockedCharCount = 0; isDrawingName = true; btnStartDraw.disabled = true; btnStopDraw.disabled = false;
-      const namePool = [...new Set(remaining.map((p) => p.name))];
 
-      nameSpinTimer = setInterval(() => {
-        if (drawMode === 'all') {
-          const tempChars = [...namePool[Math.floor(Math.random() * namePool.length)]];
-          slotEls.forEach((el, i) => { el.textContent = tempChars[i] || pool[Math.floor(Math.random() * pool.length)]; });
-        } else {
-          for (let i = lockedCharCount; i < slotEls.length; i += 1) slotEls[i].textContent = pool[Math.floor(Math.random() * pool.length)];
+      pendingPayload = payload;
+      errorMsg.textContent = '';
+      confirmErrorMsg.textContent = '';
+      confirmRegion.textContent = payload.region;
+      confirmSchool.textContent = payload.school;
+      confirmRole.textContent = payload.role;
+      confirmName.textContent = payload.name;
+      confirmMessage.textContent = payload.message;
+
+      formScreen.classList.add('hidden');
+      confirmScreen.classList.remove('hidden');
+    });
+
+    document.getElementById('btnEdit').addEventListener('click', () => {
+      confirmErrorMsg.textContent = '';
+      confirmScreen.classList.add('hidden');
+      formScreen.classList.remove('hidden');
+    });
+
+    btnSubmit.addEventListener('click', async () => {
+      if (!pendingPayload) return;
+      btnSubmit.disabled = true;
+      confirmErrorMsg.textContent = '등록 중입니다...';
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE_NAME}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+            Prefer: 'return=representation'
+          },
+          body: JSON.stringify(pendingPayload)
+        });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(errText || `HTTP ${res.status}`);
         }
-        playTone(480 + Math.random() * 240, 0.04, 'square', 0.035);
-      }, 70);
-    });
 
-    btnStopDraw.addEventListener('click', () => {
-      if (!isDrawingName || !currentTargetPerson) return;
-      const chars = [...currentTargetPerson.name];
-      if (drawMode === 'all') {
-        clearInterval(nameSpinTimer); isDrawingName = false; btnStartDraw.disabled = false; btnStopDraw.disabled = true;
-        chars.forEach((ch, i) => { if (slotEls[i]) { slotEls[i].textContent = ch; slotEls[i].classList.add('locked'); } });
-        openSchoolBlocks(currentTargetPerson.name); return;
+        confirmScreen.classList.add('hidden');
+        completeScreen.classList.remove('hidden');
+      } catch (err) {
+        confirmErrorMsg.textContent = `저장 실패: ${err.message}`;
+        btnSubmit.disabled = false;
       }
-      slotEls[lockedCharCount].textContent = chars[lockedCharCount] || '';
-      slotEls[lockedCharCount].classList.add('locked');
-      playTone(940 + lockedCharCount * 170, 0.16, 'triangle', 0.08);
-      lockedCharCount += 1;
-      if (lockedCharCount >= chars.length) {
-        clearInterval(nameSpinTimer); isDrawingName = false; btnStartDraw.disabled = false; btnStopDraw.disabled = true;
-        openSchoolBlocks(currentTargetPerson.name);
-      }
-    });
-
-    btnStopSchool.addEventListener('click', () => {
-      if (!schoolCandidates.length || schoolStopping) return;
-      schoolStopping = true; btnStopSchool.disabled = true; playTone(980, 0.14, 'sawtooth', 0.06);
-    });
-
-    document.getElementById('btnResetDraw').addEventListener('click', () => {
-      clearInterval(nameSpinTimer); clearTimeout(schoolTimer); drawnIds.clear(); winnerHistory.innerHTML = '';
-      currentTargetPerson = null; isDrawingName = false; lockedCharCount = 0; schoolCandidates = [];
-      schoolBlocks.innerHTML = ''; schoolPopup.classList.add('hidden'); winnerPopup.classList.add('hidden');
-      btnStartDraw.disabled = false; btnStopDraw.disabled = true; buildSlots(3);
     });
   </script>
 </body>
