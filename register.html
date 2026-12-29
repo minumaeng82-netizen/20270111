@@ -15,10 +15,7 @@
       --border: #d9c9a8;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       margin: 0;
@@ -33,7 +30,6 @@
       overflow: hidden;
     }
 
-    /* 9:16 세로형 스마트폰 프레임 */
     .phone-frame {
       width: min(100vw, calc(100vh * 9 / 16));
       height: min(100vh, calc(100vw * 16 / 9));
@@ -48,19 +44,12 @@
       padding: 28px 20px 28px;
     }
 
-    /* 모바일 실제 접속 시 전체 화면 꽉 차게 */
     @media (max-width: 520px) {
-      .phone-frame {
-        width: 100vw;
-        height: 100dvh;
-        aspect-ratio: auto;
-        box-shadow: none;
-      }
+      .phone-frame { width: 100vw; height: 100dvh; aspect-ratio: auto; box-shadow: none; }
     }
 
     .hidden { display: none !important; }
 
-    /* 상단 헤더 */
     .header {
       text-align: center;
       padding-bottom: 18px;
@@ -87,7 +76,6 @@
       line-height: 1.15;
     }
 
-    /* 카드 컨테이너 */
     .card {
       background: var(--card-bg);
       border: 1.5px solid var(--border);
@@ -99,22 +87,10 @@
       flex-direction: column;
     }
 
-    .form-group {
-      margin-bottom: 15px;
-    }
+    .form-group { margin-bottom: 15px; }
 
-    label {
-      display: block;
-      font-size: 15px;
-      font-weight: 800;
-      margin-bottom: 6px;
-      color: var(--ink);
-    }
-
-    .req {
-      color: #c2410c;
-      margin-left: 2px;
-    }
+    label { display: block; font-size: 15px; font-weight: 800; margin-bottom: 6px; color: var(--ink); }
+    .req { color: #c2410c; margin-left: 2px; }
 
     select, input[type="text"], textarea {
       width: 100%;
@@ -126,7 +102,6 @@
       color: var(--ink);
       background: #ffffff;
       outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     select:focus, input[type="text"]:focus, textarea:focus {
@@ -134,18 +109,8 @@
       box-shadow: 0 0 0 3px rgba(154, 107, 31, 0.16);
     }
 
-    textarea {
-      min-height: 112px;
-      resize: vertical;
-      line-height: 1.45;
-    }
-
-    .char-count {
-      text-align: right;
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 4px;
-    }
+    textarea { min-height: 112px; resize: vertical; line-height: 1.45; }
+    .char-count { text-align: right; font-size: 12px; color: var(--muted); margin-top: 4px; }
 
     .error-msg {
       color: #b91c1c;
@@ -154,15 +119,10 @@
       margin: 4px 0 10px;
       min-height: 18px;
       text-align: center;
+      word-break: break-word;
     }
 
-    /* 버튼 */
-    .btn-row {
-      display: flex;
-      gap: 10px;
-      margin-top: auto;
-      padding-top: 12px;
-    }
+    .btn-row { display: flex; gap: 10px; margin-top: auto; padding-top: 12px; }
 
     button {
       flex: 1;
@@ -173,98 +133,26 @@
       font-weight: 800;
       font-family: inherit;
       cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.12s ease;
     }
 
-    button:active {
-      transform: scale(0.98);
-    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--gold); color: #ffffff; box-shadow: 0 8px 18px rgba(154, 107, 31, 0.28); }
+    .btn-secondary { background: #efe7d5; color: var(--ink); border: 1.5px solid var(--border); }
 
-    .btn-primary {
-      background: var(--gold);
-      color: #ffffff;
-      box-shadow: 0 8px 18px rgba(154, 107, 31, 0.28);
-    }
+    .confirm-guide { margin: 0 0 16px; font-size: 15px; font-weight: 700; color: var(--gold-dark); text-align: center; }
+    .info-list { margin: 0; display: grid; gap: 12px; }
+    .info-item { background: #ffffff; border: 1px solid #e5d8bc; border-radius: 12px; padding: 12px 14px; }
+    .info-item dt { font-size: 12px; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
+    .info-item dd { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink); white-space: pre-wrap; word-break: keep-all; line-height: 1.4; }
 
-    .btn-secondary {
-      background: #efe7d5;
-      color: var(--ink);
-      border: 1.5px solid var(--border);
-    }
-
-    /* 확인 화면 리스트 */
-    .confirm-guide {
-      margin: 0 0 16px;
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--gold-dark);
-      text-align: center;
-    }
-
-    .info-list {
-      margin: 0;
-      display: grid;
-      gap: 12px;
-    }
-
-    .info-item {
-      background: #ffffff;
-      border: 1px solid #e5d8bc;
-      border-radius: 12px;
-      padding: 12px 14px;
-    }
-
-    .info-item dt {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .info-item dd {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--ink);
-      white-space: pre-wrap;
-      word-break: keep-all;
-      line-height: 1.4;
-    }
-
-    /* 완료 화면 */
-    .complete-card {
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      gap: 16px;
-    }
-
+    .complete-card { justify-content: center; align-items: center; text-align: center; gap: 16px; }
     .check-badge {
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      background: var(--gold);
-      color: #ffffff;
-      display: grid;
-      place-items: center;
-      font-size: 36px;
-      font-weight: 900;
+      width: 72px; height: 72px; border-radius: 50%; background: var(--gold); color: #ffffff;
+      display: grid; place-items: center; font-size: 36px; font-weight: 900;
       box-shadow: 0 10px 24px rgba(154, 107, 31, 0.3);
     }
-
-    .complete-title {
-      margin: 0;
-      font-size: 26px;
-      font-weight: 900;
-      color: var(--ink);
-    }
-
-    .complete-sub {
-      margin: 0;
-      font-size: 15px;
-      color: var(--muted);
-      line-height: 1.5;
-    }
+    .complete-title { margin: 0; font-size: 26px; font-weight: 900; color: var(--ink); }
+    .complete-sub { margin: 0; font-size: 15px; color: var(--muted); line-height: 1.5; }
   </style>
 </head>
 <body>
@@ -274,7 +162,6 @@
       <h1 class="page-title">등록부</h1>
     </header>
 
-    <!-- 1. 입력 화면 -->
     <section id="formScreen" class="card">
       <div class="form-group">
         <label for="regionInput">지역<span class="req">*</span></label>
@@ -333,31 +220,17 @@
       </div>
     </section>
 
-    <!-- 2. 입력 정보 확인 화면 -->
     <section id="confirmScreen" class="card hidden">
       <p class="confirm-guide">입력하신 정보를 확인해 주세요.</p>
       <dl class="info-list">
-        <div class="info-item">
-          <dt>지역</dt>
-          <dd id="confirmRegion"></dd>
-        </div>
-        <div class="info-item">
-          <dt>소속 기관</dt>
-          <dd id="confirmSchool"></dd>
-        </div>
-        <div class="info-item">
-          <dt>직</dt>
-          <dd id="confirmRole"></dd>
-        </div>
-        <div class="info-item">
-          <dt>성명</dt>
-          <dd id="confirmName"></dd>
-        </div>
-        <div class="info-item">
-          <dt>남길 글</dt>
-          <dd id="confirmMessage"></dd>
-        </div>
+        <div class="info-item"><dt>지역</dt><dd id="confirmRegion"></dd></div>
+        <div class="info-item"><dt>소속 기관</dt><dd id="confirmSchool"></dd></div>
+        <div class="info-item"><dt>직</dt><dd id="confirmRole"></dd></div>
+        <div class="info-item"><dt>성명</dt><dd id="confirmName"></dd></div>
+        <div class="info-item"><dt>남길 글</dt><dd id="confirmMessage"></dd></div>
       </dl>
+
+      <div id="confirmErrorMsg" class="error-msg"></div>
 
       <div class="btn-row">
         <button id="btnEdit" type="button" class="btn-secondary">수정</button>
@@ -365,7 +238,6 @@
       </div>
     </section>
 
-    <!-- 3. 제출 완료 화면 -->
     <section id="completeScreen" class="card complete-card hidden">
       <div class="check-badge" aria-hidden="true">✓</div>
       <h2 class="complete-title">등록완료되었습니다.</h2>
@@ -374,6 +246,10 @@
   </main>
 
   <script>
+    const SUPABASE_URL = 'https://gokcbncxuxiobexubhgj.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_PnllHDJ8BTPFA7zNIrRaEw_SiAbdHmO';
+    const TABLE_NAME = 'event_participants_2027';
+
     const formScreen = document.getElementById('formScreen');
     const confirmScreen = document.getElementById('confirmScreen');
     const completeScreen = document.getElementById('completeScreen');
@@ -385,6 +261,8 @@
     const messageInput = document.getElementById('messageInput');
     const charCount = document.getElementById('charCount');
     const errorMsg = document.getElementById('errorMsg');
+    const confirmErrorMsg = document.getElementById('confirmErrorMsg');
+    const btnSubmit = document.getElementById('btnSubmit');
 
     const confirmRegion = document.getElementById('confirmRegion');
     const confirmSchool = document.getElementById('confirmSchool');
@@ -392,41 +270,73 @@
     const confirmName = document.getElementById('confirmName');
     const confirmMessage = document.getElementById('confirmMessage');
 
+    let pendingPayload = null;
+
     messageInput.addEventListener('input', () => {
       charCount.textContent = `${messageInput.value.length} / 200자`;
     });
 
     document.getElementById('btnRegister').addEventListener('click', () => {
-      const region = regionInput.value.trim();
-      const school = schoolInput.value.trim();
-      const role = roleInput.value.trim();
-      const name = nameInput.value.trim();
-      const message = messageInput.value.trim();
+      const payload = {
+        region: regionInput.value.trim(),
+        school: schoolInput.value.trim(),
+        role: roleInput.value.trim(),
+        name: nameInput.value.trim(),
+        message: messageInput.value.trim()
+      };
 
-      if (!region || !school || !role || !name || !message) {
+      if (!payload.region || !payload.school || !payload.role || !payload.name || !payload.message) {
         errorMsg.textContent = '모든 항목을 입력해 주세요.';
         return;
       }
 
+      pendingPayload = payload;
       errorMsg.textContent = '';
-      confirmRegion.textContent = region;
-      confirmSchool.textContent = school;
-      confirmRole.textContent = role;
-      confirmName.textContent = name;
-      confirmMessage.textContent = message;
+      confirmErrorMsg.textContent = '';
+      confirmRegion.textContent = payload.region;
+      confirmSchool.textContent = payload.school;
+      confirmRole.textContent = payload.role;
+      confirmName.textContent = payload.name;
+      confirmMessage.textContent = payload.message;
 
       formScreen.classList.add('hidden');
       confirmScreen.classList.remove('hidden');
     });
 
     document.getElementById('btnEdit').addEventListener('click', () => {
+      confirmErrorMsg.textContent = '';
       confirmScreen.classList.add('hidden');
       formScreen.classList.remove('hidden');
     });
 
-    document.getElementById('btnSubmit').addEventListener('click', () => {
-      confirmScreen.classList.add('hidden');
-      completeScreen.classList.remove('hidden');
+    btnSubmit.addEventListener('click', async () => {
+      if (!pendingPayload) return;
+      btnSubmit.disabled = true;
+      confirmErrorMsg.textContent = '등록 중입니다...';
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE_NAME}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+            Prefer: 'return=representation'
+          },
+          body: JSON.stringify(pendingPayload)
+        });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(errText || `HTTP ${res.status}`);
+        }
+
+        confirmScreen.classList.add('hidden');
+        completeScreen.classList.remove('hidden');
+      } catch (err) {
+        confirmErrorMsg.textContent = `저장 실패: ${err.message}`;
+        btnSubmit.disabled = false;
+      }
     });
   </script>
 </body>
