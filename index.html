@@ -143,7 +143,6 @@
       100% { left: -1650px; opacity: 0; }
     }
 
-    /* 상하좌우 70% 축소 반영 */
     .runner-sheep-gif { width: clamp(168px, 32.2vw, 521px); height: auto; object-fit: contain; display: block; flex-shrink: 0; }
 
     .runner-text {
@@ -207,7 +206,7 @@
       top: 50%;
       width: min(88%, 1180px);
       height: calc(100% - clamp(184px, 33vh, 296px));
-      min-height: 150px;
+      min-height: 168px;
       max-height: 540px;
       padding: clamp(18px, 2.6vh, 32px) clamp(24px, 3.6vw, 48px);
       border-radius: 26px;
@@ -219,7 +218,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: clamp(8px, 1.4vh, 16px);
+      gap: clamp(12px, 1.8vh, 20px);
       overflow: hidden;
       transform: translate3d(140%, -50%, 0);
       opacity: 0;
@@ -230,11 +229,25 @@
     .guest-slide.is-center { transform: translate3d(-50%, -50%, 0); opacity: 1; }
     .guest-slide.is-exit { transform: translate3d(-240%, -50%, 0); opacity: 0; }
 
-    .guest-school-meta {
+    /* 신상명세 글상자: 기존 대비 1.5배 확대 + 별도 강조 박스 */
+    .guest-meta-box {
       flex-shrink: 0;
-      font-size: clamp(20px, 2.1vw, 30px);
-      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      padding: clamp(10px, 1.4vh, 18px) clamp(22px, 2.8vw, 40px);
+      border-radius: 18px;
+      background: linear-gradient(135deg, #fff6df 0%, #f5e2b3 100%);
+      border: 2.5px solid var(--gold);
+      box-shadow: 0 8px 20px rgba(154, 107, 31, 0.22);
+    }
+
+    .guest-school-meta {
+      font-size: clamp(30px, 3.15vw, 45px);
+      font-weight: 900;
       line-height: 1.25;
+      letter-spacing: -0.01em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -244,7 +257,7 @@
     .guest-message {
       flex: 0 1 auto;
       width: 100%;
-      font-size: 54px;
+      font-size: 52px;
       line-height: 1.32;
       word-break: keep-all;
       overflow-wrap: anywhere;
@@ -303,7 +316,7 @@
 
     .admin-wrap { flex: 1; padding: clamp(12px, 1.8vw, 24px); display: grid; gap: 14px; overflow: auto; }
     .admin-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
-    .admin-row input[type="number"] { width: 92px; padding: 8px 10px; text-align: center; font-weight: 700; background: #ffffff; }
+    .admin-row input[type="number"] { width: 96px; padding: 8px 10px; text-align: center; font-weight: 700; background: #ffffff; }
     .admin-row input[type="text"], .admin-row input[type="password"] { flex: 1 1 200px; min-width: 0; padding: 8px 12px; background: #ffffff; }
 
     .zone-checks { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 10px; }
@@ -377,6 +390,8 @@
         <header class="topbar">
           <div class="topbar-group"><button class="btn-home" type="button">메인화면</button></div>
           <div class="topbar-group">
+            <button id="btnGuestOrderMode" type="button">재생: 순서대로</button>
+            <button id="btnGuestNextTop" class="primary" type="button">다음 글</button>
             <button id="btnGuestBgm" class="primary" type="button">방명록 BGM 켜기</button>
             <button id="btnGoLuckydrawFromGuest" class="dark" type="button">Lucky Draw</button>
             <button id="btnGoAdminFromGuest" type="button">관리자 모드</button>
@@ -385,7 +400,9 @@
         </header>
         <main class="guestbook-stage">
           <article id="guestSlide" class="guest-slide no-anim">
-            <div id="guestSchoolMeta" class="guest-school-meta"></div>
+            <div class="guest-meta-box">
+              <div id="guestSchoolMeta" class="guest-school-meta"></div>
+            </div>
             <div id="guestMessage" class="guest-message"></div>
           </article>
         </main>
@@ -487,8 +504,15 @@
               <input id="sheepGifInput" type="text" value="./running_sheep.gif" />
             </div>
             <div class="admin-row">
-              <label for="holdSecondsInput"><strong>가운데 머무름 시간(초):</strong></label>
-              <input id="holdSecondsInput" type="number" min="1" max="60" step="0.5" value="3.5" />
+              <label for="shortHoldSecondsInput"><strong>50자 이하 머무름(초):</strong></label>
+              <input id="shortHoldSecondsInput" type="number" min="1" max="60" step="0.5" value="3.5" />
+              <label for="longHoldSecondsInput"><strong>50~100자 머무름(초):</strong></label>
+              <input id="longHoldSecondsInput" type="number" min="1" max="60" step="0.5" value="6" />
+              <label for="guestPlayModeSelect"><strong>재생 방식:</strong></label>
+              <select id="guestPlayModeSelect">
+                <option value="order">순서대로</option>
+                <option value="random">랜덤 섞기</option>
+              </select>
               <button id="btnTogglePlay" class="primary" type="button">일시정지</button>
               <button id="btnNextGuest" type="button">다음 글</button>
             </div>
@@ -823,7 +847,10 @@
     const guestSlide = document.getElementById('guestSlide');
     const guestSchoolMeta = document.getElementById('guestSchoolMeta');
     const guestMessage = document.getElementById('guestMessage');
-    const holdSecondsInput = document.getElementById('holdSecondsInput');
+    const shortHoldSecondsInput = document.getElementById('shortHoldSecondsInput');
+    const longHoldSecondsInput = document.getElementById('longHoldSecondsInput');
+    const guestPlayModeSelect = document.getElementById('guestPlayModeSelect');
+    const btnGuestOrderMode = document.getElementById('btnGuestOrderMode');
     const homeBgInput = document.getElementById('homeBgInput');
     const sheepGifInput = document.getElementById('sheepGifInput');
     const guestBgInput = document.getElementById('guestBgInput');
@@ -832,8 +859,32 @@
     let guestIndex = 0, holdTimer = null, exitTimer = null, guestPlaying = true;
     const EXIT_TRANSITION_MS = 1150;
 
+    function syncGuestPlayModeLabel() {
+      const isRandom = guestPlayModeSelect.value === 'random';
+      btnGuestOrderMode.textContent = isRandom ? '재생: 랜덤 섞기' : '재생: 순서대로';
+      btnGuestOrderMode.classList.toggle('dark', isRandom);
+    }
+
     function clearGuestTimers() { clearTimeout(holdTimer); clearTimeout(exitTimer); }
-    function getHoldMs() { const sec = parseFloat(holdSecondsInput.value); return (Number.isFinite(sec) && sec >= 0.5 ? sec : 3.5) * 1000; }
+
+    function getHoldMsForMessage(messageText) {
+      const len = String(messageText || '').length;
+      const shortSec = parseFloat(shortHoldSecondsInput.value);
+      const longSec = parseFloat(longHoldSecondsInput.value);
+      const safeShort = Number.isFinite(shortSec) && shortSec >= 0.5 ? shortSec : 3.5;
+      const safeLong = Number.isFinite(longSec) && longSec >= 0.5 ? longSec : 6;
+      return (len <= 50 ? safeShort : safeLong) * 1000;
+    }
+
+    function pickNextGuestIndex() {
+      if (participants.length <= 1) return 0;
+      if (guestPlayModeSelect.value === 'random') {
+        let next = Math.floor(Math.random() * participants.length);
+        if (next === guestIndex) next = (guestIndex + 1) % participants.length;
+        return next;
+      }
+      return (guestIndex + 1) % participants.length;
+    }
 
     function estimateLineCount(el) {
       const style = window.getComputedStyle(el);
@@ -842,8 +893,8 @@
     }
 
     function fitGuestMessageToFiveLines() {
-      const maxMsgFont = Math.min(58, Math.max(30, stageFrame.clientWidth * 0.036));
-      const minMsgFont = 20;
+      const maxMsgFont = Math.min(54, Math.max(28, stageFrame.clientWidth * 0.034));
+      const minMsgFont = 18;
       let size = maxMsgFont;
 
       guestMessage.style.fontSize = `${size}px`;
@@ -860,6 +911,7 @@
 
     function playCurrentGuest() {
       clearGuestTimers();
+      syncGuestPlayModeLabel();
       if (!participants.length) {
         guestSchoolMeta.textContent = '등록된 방명록이 없습니다.';
         guestMessage.textContent = '스마트폰 등록부에서 먼저 등록해 주세요.';
@@ -870,9 +922,10 @@
         return;
       }
       const item = participants[guestIndex % participants.length];
+      const msgText = String(item.message || '').slice(0, 100);
       const randomFont = FONT_FAMILIES[Math.floor(Math.random() * FONT_FAMILIES.length)];
       guestSchoolMeta.textContent = `${item.region}, ${item.school}, ${item.role ? item.role + ', ' : ''}${item.name}`;
-      guestMessage.textContent = String(item.message || '').slice(0, 100);
+      guestMessage.textContent = msgText;
       guestMessage.style.fontFamily = `'${randomFont}', sans-serif`;
 
       guestSlide.classList.add('no-anim'); guestSlide.classList.remove('is-center', 'is-exit');
@@ -887,13 +940,35 @@
       if (guestPlaying) {
         holdTimer = setTimeout(() => {
           guestSlide.classList.remove('is-center'); guestSlide.classList.add('is-exit');
-          exitTimer = setTimeout(() => { guestIndex = (guestIndex + 1) % participants.length; playCurrentGuest(); }, EXIT_TRANSITION_MS);
-        }, getHoldMs());
+          exitTimer = setTimeout(() => { guestIndex = pickNextGuestIndex(); playCurrentGuest(); }, EXIT_TRANSITION_MS);
+        }, getHoldMsForMessage(msgText));
       }
+    }
+
+    function advanceGuestNow() {
+      if (!participants.length) return;
+      clearGuestTimers();
+      guestIndex = pickNextGuestIndex();
+      guestPlaying = true;
+      btnTogglePlay.textContent = '일시정지';
+      guestSlide.classList.remove('is-center');
+      guestSlide.classList.add('is-exit');
+      exitTimer = setTimeout(() => playCurrentGuest(), 350);
     }
 
     function startGuestLoop() { guestPlaying = true; btnTogglePlay.textContent = '일시정지'; playCurrentGuest(); }
     function stopGuestLoop() { guestPlaying = false; clearGuestTimers(); }
+
+    btnGuestOrderMode.addEventListener('click', () => {
+      guestPlayModeSelect.value = guestPlayModeSelect.value === 'order' ? 'random' : 'order';
+      syncGuestPlayModeLabel();
+      playCurrentGuest();
+    });
+    document.getElementById('btnGuestNextTop').addEventListener('click', advanceGuestNow);
+    guestPlayModeSelect.addEventListener('change', () => {
+      syncGuestPlayModeLabel();
+      if (!guestbookScreen.classList.contains('hidden')) playCurrentGuest();
+    });
 
     const adminParticipantTbody = document.getElementById('adminParticipantTbody');
     const zoneSortSelect = document.getElementById('zoneSortSelect');
@@ -1017,6 +1092,7 @@
       document.documentElement.style.setProperty('--home-bg', `url("${(homeBgInput.value || './bg_home.png').trim()}")`);
       document.documentElement.style.setProperty('--guestbook-bg', `url("${(guestBgInput.value || './bg_guestbook.png').trim()}")`);
       runnerSheepGif.src = (sheepGifInput.value || './running_sheep.gif').trim();
+      syncGuestPlayModeLabel();
       playTone(740, 0.08, 'sine', 0.05);
       switchMode('home');
     });
@@ -1025,7 +1101,7 @@
       if (guestPlaying) { stopGuestLoop(); btnTogglePlay.textContent = '재생'; } else startGuestLoop();
     });
     document.getElementById('btnNextGuest').addEventListener('click', () => {
-      if (participants.length) guestIndex = (guestIndex + 1) % participants.length;
+      if (participants.length) guestIndex = pickNextGuestIndex();
       switchMode('guestbook');
     });
 
@@ -1202,6 +1278,7 @@
       } catch (_) {}
     });
 
+    syncGuestPlayModeLabel();
     loadParticipantsFromDb();
     connectRealtime();
   </script>
